@@ -1,0 +1,8 @@
+.DS_Store
+one_point_function
+one_point_function_*
+one_point_function_out*.txt
+*.o
+*.so
+*.d
+*_ACLiC_*

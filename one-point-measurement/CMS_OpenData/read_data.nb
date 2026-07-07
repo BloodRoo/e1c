@@ -1,0 +1,2251 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 14.1' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     85568,       2243]
+NotebookOptionsPosition[     83394,       2203]
+NotebookOutlinePosition[     83789,       2219]
+CellTagsIndexPosition[     83746,       2216]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell[BoxData["Quit"], "Input",
+ CellChangeTimes->{{3.949873131210038*^9, 3.949873131866892*^9}},
+ CellLabel->"In[27]:=",ExpressionUUID->"95097388-7b16-45a7-b159-7e113328b32c"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"SetDirectory", "[", 
+   RowBox[{"NotebookDirectory", "[", "]"}], "]"}], ";"}]], "Input",
+ CellChangeTimes->{{3.949358723853093*^9, 3.949358732453508*^9}},
+ CellLabel->"In[1]:=",ExpressionUUID->"771794be-4c0b-41c1-b878-09bb61306f79"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"$readNumbers", "=", "17"}], ";"}]], "Input",
+ CellChangeTimes->{{3.949359199869563*^9, 3.949359233932971*^9}, {
+   3.949359438679886*^9, 3.949359439102832*^9}, {3.949360440873707*^9, 
+   3.9493604410355463`*^9}, {3.949361272590629*^9, 3.949361273799596*^9}, 
+   3.949362504255896*^9, {3.9493626117558823`*^9, 3.94936261194244*^9}, {
+   3.949392464789844*^9, 3.9493924657395887`*^9}, 3.9498657268967857`*^9, 
+   3.949867934239299*^9, {3.949873156385971*^9, 3.9498731610311127`*^9}, {
+   3.949915163073975*^9, 3.9499151636342983`*^9}, {3.957813664973021*^9, 
+   3.957813665591199*^9}},
+ CellLabel->"In[2]:=",ExpressionUUID->"01065c6b-cfea-4d27-a5f9-ab40f7bcb98f"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"nu$list", "=", 
+   RowBox[{"Flatten", "[", 
+    RowBox[{"Drop", "[", 
+     RowBox[{
+      RowBox[{"Import", "[", 
+       RowBox[{"\"\<exponent_array.dat\>\"", ",", "\"\<Data\>\""}], "]"}], 
+      ",", "1"}], "]"}], "]"}]}], ";"}]], "Input",
+ CellChangeTimes->{{3.957805405606367*^9, 3.957805439021261*^9}},
+ CellLabel->"In[3]:=",ExpressionUUID->"6b4afc99-358d-4751-9fa5-73fdf73b7eb4"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"energy$list", "=", 
+  RowBox[{"Table", "[", 
+   RowBox[{"n", ",", 
+    RowBox[{"{", 
+     RowBox[{"n", ",", "400", ",", "1100", ",", "50"}], "}"}]}], 
+   "]"}]}]], "Input",
+ CellChangeTimes->{{3.9493596633263893`*^9, 3.949359701459882*^9}},
+ CellLabel->"In[4]:=",ExpressionUUID->"bb11dc61-6d89-49f1-97e4-931a9183c9c7"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+  "400", ",", "450", ",", "500", ",", "550", ",", "600", ",", "650", ",", 
+   "700", ",", "750", ",", "800", ",", "850", ",", "900", ",", "950", ",", 
+   "1000", ",", "1050", ",", "1100"}], "}"}]], "Output",
+ CellChangeTimes->{{3.949359697623062*^9, 3.9493597021007433`*^9}, 
+   3.949362620438951*^9, 3.949392267931663*^9, 3.94939246870644*^9, 
+   3.94986573338233*^9, 3.949867945789186*^9, 3.94987316526035*^9, 
+   3.949915173494937*^9, 3.957801691827155*^9, 3.9578054681539927`*^9, 
+   3.957813673423856*^9},
+ CellLabel->"Out[4]=",ExpressionUUID->"6cc89632-c64c-4d3c-a12e-efaca6881e24"]
+}, Open  ]],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"read$event$count", "[", "index_", "]"}], ":=", 
+  RowBox[{
+   RowBox[{"Import", "[", 
+    RowBox[{"\"\<event_count_values_\>\"", "<>", 
+     RowBox[{"ToString", "[", "index", "]"}], "<>", "\"\<.dat\>\""}], "]"}], "//",
+    "Flatten"}]}]], "Input",
+ CellLabel->"In[5]:=",ExpressionUUID->"e90cf588-7f72-45a3-a6a2-a4ad545383c7"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"read$histogram", "[", "Q_", "]"}], "[", "index_", "]"}], ":=", 
+  RowBox[{"Flatten", "[", 
+   RowBox[{"Import", "[", 
+    RowBox[{
+     RowBox[{"\"\<output_\>\"", "<>", 
+      RowBox[{"ToString", "[", "index", "]"}], "<>", "\"\<_\>\"", "<>", 
+      RowBox[{"ToString", "[", "Q", "]"}], "<>", "\"\<.0.dat\>\""}], ",", 
+     "\"\<Data\>\""}], "]"}], "]"}]}]], "Input",
+ CellChangeTimes->{3.9578055693368692`*^9},
+ CellLabel->"In[6]:=",ExpressionUUID->"669852d6-6dc5-42d1-aa8e-9e1a23813f10"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"total$event$count", "=", 
+  RowBox[{"Sum", "[", 
+   RowBox[{
+    RowBox[{"read$event$count", "[", "n", "]"}], ",", 
+    RowBox[{"{", 
+     RowBox[{"n", ",", "0", ",", 
+      RowBox[{"$readNumbers", "-", "1"}]}], "}"}]}], "]"}]}]], "Input",
+ CellLabel->"In[7]:=",ExpressionUUID->"70838420-0813-4bec-884d-aa9d96f30100"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+  "280321", ",", "267873", ",", "215410", ",", "173332", ",", "138131", ",", 
+   "109063", ",", "86075", ",", "70970", ",", "58488", ",", "44432", ",", 
+   "39035", ",", "33764", ",", "29068", ",", "24549", ",", "20840"}], 
+  "}"}]], "Output",
+ CellChangeTimes->{3.957805508045397*^9, 3.957813676676546*^9},
+ CellLabel->"Out[7]=",ExpressionUUID->"33f2f5fc-7a40-48b3-b8b2-f008054fb9e3"]
+}, Open  ]],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"ClearAll", "[", "total$histogram", "]"}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"total$histogram", "[", "Q_", "]"}], ":=", 
+  RowBox[{
+   RowBox[{"total$histogram", "[", "Q", "]"}], "=", 
+   RowBox[{"Sum", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"read$histogram", "[", "Q", "]"}], "[", "n", "]"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"n", ",", "0", ",", 
+       RowBox[{"$readNumbers", "-", "1"}]}], "}"}]}], "]"}]}]}]}], "Input",
+ CellLabel->"In[8]:=",ExpressionUUID->"e8ffa17d-e7a7-44d1-a290-7425036285e5"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"normalized$hisogram$book", "=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"total$histogram", "[", 
+       RowBox[{"energy$list", "[", 
+        RowBox[{"[", "label", "]"}], "]"}], "]"}], "/", 
+      RowBox[{"total$event$count", "[", 
+       RowBox[{"[", "label", "]"}], "]"}]}], ",", 
+     RowBox[{"{", 
+      RowBox[{"label", ",", "1", ",", 
+       RowBox[{"Length", "[", "energy$list", "]"}]}], "}"}]}], "]"}]}], 
+  ";"}]], "Input",
+ CellLabel->"In[10]:=",ExpressionUUID->"cd591232-b2f8-4b0e-93c5-ad4ebcff6444"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"normalized$hisogram$bookTranspose", "=", 
+   RowBox[{"Transpose", "[", "normalized$hisogram$book", "]"}]}], 
+  ";"}]], "Input",
+ CellLabel->"In[11]:=",ExpressionUUID->"ff15e037-ebcd-4d42-b4ab-fed3c2aa5750"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"fit$exponent", "[", "label_", "]"}], ":=", 
+  RowBox[{
+   RowBox[{
+    RowBox[{
+     RowBox[{"Transpose", "[", 
+      RowBox[{"{", 
+       RowBox[{"energy$list", ",", 
+        RowBox[{"Log", "[", 
+         RowBox[{"normalized$hisogram$bookTranspose", "[", 
+          RowBox[{"[", "label", "]"}], "]"}], "]"}]}], "}"}], "]"}], "//", 
+     RowBox[{
+      RowBox[{"NonlinearModelFit", "[", 
+       RowBox[{"#", ",", 
+        RowBox[{"A", "+", 
+         RowBox[{"\[Gamma]", " ", 
+          RowBox[{"Log", "[", "Q", "]"}]}]}], ",", 
+        RowBox[{"{", 
+         RowBox[{"A", ",", "\[Gamma]"}], "}"}], ",", "Q"}], "]"}], "&"}]}], "//",
+     "Normal"}], "//", 
+   RowBox[{
+    RowBox[{"Coefficient", "[", 
+     RowBox[{"#", ",", 
+      RowBox[{"Log", "[", "Q", "]"}]}], "]"}], "&"}]}]}]], "Input",
+ CellChangeTimes->{{3.957805681434355*^9, 3.957805688799412*^9}},
+ CellLabel->"In[12]:=",ExpressionUUID->"0c74c12a-8f53-4ca8-ad70-272794534c2f"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"exponent$list", "=", 
+   RowBox[{"Monitor", "[", 
+    RowBox[{
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"nu$list", "[", 
+          RowBox[{"[", "label", "]"}], "]"}], ",", 
+         RowBox[{"fit$exponent", "[", "label", "]"}]}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"label", ",", "1", ",", 
+         RowBox[{"Length", "[", "nu$list", "]"}]}], "}"}]}], "]"}], ",", 
+     "label"}], "]"}]}], ";"}]], "Input",
+ CellChangeTimes->{{3.957805703139101*^9, 3.9578057039730167`*^9}},
+ CellLabel->"In[13]:=",ExpressionUUID->"d6748a3e-119b-47ca-a9c8-0bbee89f79f0"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"exponent$list", "/.", 
+   RowBox[{
+    RowBox[{"List", "[", 
+     RowBox[{"a_", ",", "b_"}], "]"}], ":>", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"a", "+", "1"}], ",", 
+      RowBox[{"b", "+", "a", "+", "1"}]}], "}"}]}]}], "//", 
+  "ListPlot"}]], "Input",
+ CellChangeTimes->{{3.957805734602976*^9, 3.957805758553581*^9}},
+ CellLabel->"In[14]:=",ExpressionUUID->"9a1e4693-0375-478f-891a-caffa53c07ca"],
+
+Cell[BoxData[
+ GraphicsBox[{{}, 
+   InterpretationBox[{
+     TagBox[
+      TagBox[
+       {RGBColor[0.368417, 0.506779, 0.709798], PointSize[
+        0.007333333333333334], AbsoluteThickness[2], PointBox[CompressedData["
+
+1:eJw1lwdYjf0bx88+pddL4aWU1SsRssqK+zaSUYgim5LIyIhslZkoK72kQajs
+WVkNQlJJSEsa2uvs3en/rH/Xua7nOp3n+Z3f776/38/3PgM9/RZ5c1gslg2b
+xSKvgWO+DPM9cwxsrjk5HOhbB/T7S5CWaGkze30dZHy2x9jCGHDKWzloctL/
+P78JRTGGA1Oa6mBAZ/DzYw+TwGF+uH3vofXM/Q/A4Hfi9wfr62GU8+7acs1j
+YLc62eZE1zPPP4MV3yS3Hnyvh4I+Q7crLVKg78yKMVGGDWBNrfcCfq+6Wp7t
+0AB7iaeNp72G7eVpQzZva4Bsav00iD55+sSjmAb4a1n29H+eZMC76D9Zb/Ma
+YBz1fZnQw+Sq30dtA6yEQafiZ7yD0Y+N7CutG+EY9f1ZwOqR72jj3gj3Bh/M
+G/XjPWzPVMe+C2yE79R+PgJcNduYebcRdEZFJmkbsiGloHD4pKJG+Jfa3ycI
+fbNu2DRWEzhLbD3mqXKg0n/RyfqhTcx+cyFyfXyow+ImiCsOiS4OyYN9CzIK
+XQ42MfvPh3LWvb1DbhH3/94hftK1ADLVKdO/5zUx5ykAH4VV1ioF8Xxhv0v7
+lnyFYWY9j+T2a2bO9xUSVsvY1k7NkP2eWhBeSzmcAL9m5rzfgFdfszM9shlE
+qXtLBA3fYNLvt1GCjGbm/N+hedzIYa4NzdCHLgBEzGqcHt+9hanHD/iU2nyO
+NbEFiLWJDRRByoa0RVvWtTD1+QlTbTw3NIa0wMYLRzKXv/0JtusbFu9/0sLU
+qxjMzKqWDCxrgXPHh68faFQCFqbpGyq5rUz9SmCtYv7UF8Nbgdre4lJw1Cz3
+vO/eytSzFCJGXhySdrgVKjefSHpwrQx6LM1PaUlohT1Ufcuhu1fyP5O+tkKX
+NWPJisCyetHgBE0rxFD1/gUXvAoTx/3bBmMWVbZNHlkB2w8mOdW4tMEHqlwV
+0Kvm/oWnAW2w3PHseU7AbzD1iObdvt4GAVQ/KkHSszv/1ec2mGZucfXPmkrw
+rDjTJJG3gRHVn0pYYrpe5zKgHX5E7Gp24lVB9hYP/9y57UCVa0kVLE83C9y2
+ux02dctxuJtYBStex0wfF9fO9K8KDux1/mHxuR30pwaE/e1SDe7zesyxUbQz
+/ayGV+mPFj/oLoILHHJH1XDFMFjtYSVi+lsDP5/uvdTLQQRWZLsiaqBrcuCA
+P64ipt810PZubmSWjwheyi2DJ0z6A+WWV0TJh0RM//+AifOJQa8uimC+3/5v
+URV/wMf4w8CvSSJGD7Vwy7y6SpUuguqGAqJltVA5a6f7mCIRo49aKPV13Xao
+RQR7PIcQrzq4N/SLRSlHzOilDnJMfrvNNhVDl/JDH99/roOy8468bFsxo596
+aFe/NV82Swyx7uR/6mGM1iFcu1IMmyg91cOlD3XOD3eJYSy53Z4N0L3vRif/
+02LooPRFvN/O3TH3uhg+zg561Z7aALpNr16PThXDeUpvjdAnI6DfsC9iWPH2
+51+LVzVCz2dDQ8fWiWEwpb9GMJwgUrl0iKF98sjVyewmuFMyec2+nhJ4Qemx
+CcKPS5Kf20jgKHG36e0myBl9UcOZIQEXSp9NELR/mdW65RLobVvGOjS3GfZP
+WDehYIcEqii9NkNdr5xRC0MkcDdxNKHAZogaVGZcFSdh9NsCOzdYVQanSgDJ
+dl5sgXlb792wK5Awem6B8vednup6CXyPqpDdHt8KuZs2jsjvlDD6boU6rtD4
+WW8pbOxlN6tLeSuE81X979pKGb23gcnBPX5PnaSgCwuN3BrYBnMu6nvnrZEy
++m8D98d+dqoAKZwzIDvcDi96jawfd07K+KEd/quZsfBoohT+JdQz7lM7fDgU
+FFmTIWX8IYIzptH17iVSoNprL4Jdm139SsVSxi8iGLLwwLodXWRw++XObR2n
+RKBxtZebWcoY/4jArFnp/XOyDAgxECUUwQjPJOltNxnjJzEYDcioDtkqA+LL
+09eOEEPzcreDgSdkjL/EMEZq93dorAx4O/wJBInh2+rOpqRUGeM3Mfw4ZOX7
+66sM8u/3N876KoZX44waBjfLGP+JoSaB++EoTw5XmnJeyC0lIJZ5+yot5Iwf
+JTBiVjgGjZeDFynvPRKY3K8hdaCrnPGnBPxf1s4u8ZXDCEJty7IlULHZYHPi
+MTnjVwmYZBfFhMfIQRmX+/S0mRQyI35sDE+VM/6VgtLj4KLEQjlk/gpY+XqL
+FNJ9rJpKW+SMn6Wg8WO9GyJUQKiZJb8tTQpXVkj8wwcqGH9LwTv4+DUTBwW4
+LyVPKIMQ84+lj5coGL/LgNts9WPrDgX0J6rl6iWD6u6L7JzOKBj/y+CSaZek
+qQkKaCTt/VwGqSNVVW5vFQwPZGAVfDDi9C8FPO1akPBMKIdTin0HK1UKhg/E
++579Fi/tqYRDcw8srFsmh6LVt4rbbZUML+SQZG7+5c48JTidtFL3vieHOcl9
+tad8lAw/5DDj3THL0KNKIJpzfY5eDoYiO+MnsUqGJwrYWpMepn+lBNJdBxYq
+IMv1n407ipUMXxQg95vqayRXwq0p1tJ7NxSQr9V45hmrGN4oQNtjzwDiTEAf
+RwFdLBq3585TMfxRwj7Z9EFGm1QwKeXwzO5OSpidnMvefULF8EgJiSvyyrrc
+VAFPNrR12hUllB4cfiAvU8XwSQlPg3omvfmtgvxRpGKVMCLs0vDyDhXDKxXs
+2j89Z6i5Gv7bGjj11hQV+Az+NSNhkprhlwokO9uXui9Tg+cdm/qicBU8c/TP
+HLdXzfBMBcVZB8bPilTDcOJTg2oVlDkUbjmdrGb4poZTjYndOEVqUJDtHqeG
+DXL8dF+uZninhjTVf1PCemkgY+0IAklqqAULo5t2GoZ/avC3WJHT7q6B09Ek
+UNQQF5LSdeceDcNDDXg6D11nE6kBt9KjhGI0MK1FMcc8VcPwUQOrL++d5Vii
+gX4UADXQY3RF3m2NhuGlBtZnqRdMM9cCke3EAhqYuuZvu15TtQw/NXDvavyv
+QWu18IQaELRw6eeqG77BWoanWjByKfvWclMLlB12aYGnjniZ9FHL8FULww/n
+XL7epIVZVMO1IJF7xX3vqmN4q4X45BbBjNE66E4JUAf2hsfELW46hr86kGQV
+Hy7cq4My8ni+Onidaf1eek3H8FgHS7o6Fi7M1MGtDNKgOmjOuXq3sVbH8FkH
+qlicn9alA/w6SGB0QN5Zg4f5th0Mrztglsnll2buHTCRAlgHhPjsdb+xv4Ph
+dwekJc9e6R3XAVwKqB3wpVtuvNeHDobnHYTu+qivtRDrEvSw5OthL2YMNO6h
+Z/iuhzUz1GXpE/UQKbJ757ZUD4eyCioS1+oZ3utBmr289PNJPawj25+kh8Ml
+dQHWD/UM//Xgcd5+eVqRHmwItaZq9XBhcrLFWb2eyYNOCHFM8bhk1Qny2+Pf
+NLp0wmvne1Hf5ncy+dAJt8I27JhLXNNrqr37xnWC8VG3NarYTiYvOiFzU2Zt
+eTaxDoXTTvCK6BWoFHcy+cHCytjQwnjieufBtRUwiIWbSiO8NhBXOk9YWOjq
+PGzGeBZ2owTDQren1WUTnVlI5wsLJxml2cxdx0J/Ii12+LPQu1/E5117WEjn
+DQu/HDm3OTmUhSVkuaNZOHyB70vj6yyk84eFkrCz3seTWTiVxMcHFjqw7UyN
+c1lI5xELlxwMCXxWxcL4D6QhWWiYlO7op2QhnU9s3GBhZzKtKxsNvGMIYrCx
+KftM2FBLNtJ5xUa7hBxP64ls3MolAcLGRY+22U9ZwKbxtYSNPfVhj3y82VhI
+0I+/mY01/cUBCQfYSOcZG0MuDxqrO8/G8dQTbAzbde6UdyIb6Xxj4/PeMf1q
+0th4jZTbGza+7voqyv8HG+m8Y+OWzoDbpi1sZFOAZqPLu6u1XzkcpPOPjfeC
+R7OiTTm4oW/cgk3diKvqZvT+URyk85CDzdmfvH2dOPj5BRkoHAyWi1hbVnOQ
+zkcOvtmi7H1kNwdHEW6+uo6DypdubvFnOEjnJQe7VFivLY7nYISCDEAOVsGc
+OotXHKTzk4PDy50v7CrkoOYSeQMHQyMiu5c0cpDOUw52TV//93w2F+nxnoOc
+3wUTC/twkc5XDr5+VD3NexQXqfjgc9HH92KRYDYX6bzlIs+lKDF5DReHUg3l
+4uRjsb7+AVyk85eLE1Y25UM4F0l12npwceK3tJA+CVyk85iL28/aL9SncZFU
+x+wgLmpHBRWLirhI5zMXl45qKGlv4yJ1/Dtc3GJY+JdWwEM6r7k4tTNrmEl/
+HhLmISKIi15um9rGjechnd9cnP5XaA+vBTwGN1zsMrHv0ms+PKTznIfW5aMC
+Ko/wkIrPwTw0WmM41vY/HtL5zsPnSQbzTj3iYUvWfOLFw+jy1MDmbB7Sec/D
+rU8/Xfao4qGr102CYDxcH9HN9Yuah3T+8/CXR7D/AhM+prDJDvDwetrkj8XD
++EjPAzz8mbS7++YZfDQn5ZFD7Mf0VB/BSj7S8wEPT9TWJSb58zFoKpnAPNTM
+7X/G/Swf6XmBjx7w46zhbT7Wkbg156NpVMb+92l8pOcHPpb2vjMg5Ccf55Hj
+gyMft1lvnO8m4iM9T/Ax737ZNytDAT4yJR3NxylnWoJYgwRIzxd8bLI8Maxq
+kgB7pWoJ4vGx/eHFuOzFAqTnDT4+CdOlJG8R4P4lZAX46LwnzvHucQHS8wcf
+z0cu7n87RoC/Sfs08tH+SWnfhBQB0vMIH73M600eFAhw5kXyF60Am9JNfr1s
+FCA9nwiwX7fyxXkcISaRcTNZgN7S6661fYVIzysCdEiJfcyxE+LfZDm8Bbi6
+tWHB4PlCpAEgwMIl3oYuPkLctY0MEAHO+5T7al+gEOl5RoC2veMd714RYjGR
+5hOJfeVoxp6oeiJEer4RYBQ/fJV5rhCnUIEnwGkRR++tqBUiPe8Qdcu/5har
+F+INEi+GQmyIs5hQ39sA6flHiKovuoljRxugkApoIY4wrJpydK4B0vOQEK3Z
+FtY/vQxwCxm3K4h1r939NfKQAdLzkRBXWw6fefqyAX6lftALMTeoYlrjQwOk
+5yUhVlyIfTPvkwHaE+mUf1+Ib/fVxjyuNkB6fhLiduHrPDOdAUatIwcgISpG
+ZI452csQ6XlKiNeDBqYoRhoii/ozwIHZl2Zumm2I/wPP2BK5
+         "]]},
+       Annotation[#, "Charting`Private`Tag#1"]& ],
+      {"WolframDynamicHighlight", <|
+       "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>}], 
+     StyleBox[
+      DynamicBox[(Charting`HighlightActionBox["DynamicHighlight", {}, 
+        Slot["HighlightElements"], 
+        Slot["LayoutOptions"], 
+        Slot["Meta"], 
+        Charting`HighlightActionFunction["DynamicHighlight", {{
+           Annotation[{
+             Directive[
+              PointSize[0.007333333333333334], 
+              RGBColor[0.368417, 0.506779, 0.709798], 
+              AbsoluteThickness[2]], 
+             Point[CompressedData["
+1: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
+              "]]}, "Charting`Private`Tag#1"]}}, <|
+         "HighlightElements" -> <|
+           "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>, 
+          "LayoutOptions" -> <|
+           "PanelPlotLayout" -> <||>, 
+            "PlotRange" -> {{0, 3.}, {0, 3.160357032576045}}, 
+            "Frame" -> {{False, False}, {False, False}}, 
+            "AxesOrigin" -> {0, 0}, "ImageSize" -> {360, 360/GoldenRatio}, 
+            "Axes" -> {True, True}, "LabelStyle" -> {}, "AspectRatio" -> 
+            GoldenRatio^(-1), "DefaultStyle" -> {
+              Directive[
+               PointSize[0.007333333333333334], 
+               RGBColor[0.368417, 0.506779, 0.709798], 
+               AbsoluteThickness[2]]}, 
+            "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+                Identity[
+                 Part[#, 1]], 
+                Identity[
+                 Part[#, 2]]}& ), 
+              "ScalingFunctions" -> {{Identity, Identity}, {
+                Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+            False|>, 
+          "Meta" -> <|
+           "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, "Function" -> 
+            ListPlot, "GroupHighlight" -> False|>|>]]& )[<|
+        "HighlightElements" -> <|
+          "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>, 
+         "LayoutOptions" -> <|
+          "PanelPlotLayout" -> <||>, 
+           "PlotRange" -> {{0, 3.}, {0, 3.160357032576045}}, 
+           "Frame" -> {{False, False}, {False, False}}, 
+           "AxesOrigin" -> {0, 0}, "ImageSize" -> {360, 360/GoldenRatio}, 
+           "Axes" -> {True, True}, "LabelStyle" -> {}, "AspectRatio" -> 
+           GoldenRatio^(-1), "DefaultStyle" -> {
+             Directive[
+              PointSize[0.007333333333333334], 
+              RGBColor[0.368417, 0.506779, 0.709798], 
+              AbsoluteThickness[2]]}, 
+           "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+               Identity[
+                Part[#, 1]], 
+               Identity[
+                Part[#, 2]]}& ), 
+             "ScalingFunctions" -> {{Identity, Identity}, {
+               Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+           False|>, 
+         "Meta" -> <|
+          "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, "Function" -> 
+           ListPlot, "GroupHighlight" -> False|>|>],
+       ImageSizeCache->{{4.503599627370496*^15, -4.503599627370496*^15}, {
+        4.503599627370496*^15, -4.503599627370496*^15}}],
+      Selectable->False]},
+    Annotation[{{
+       Annotation[{
+         Directive[
+          PointSize[0.007333333333333334], 
+          RGBColor[0.368417, 0.506779, 0.709798], 
+          AbsoluteThickness[2]], 
+         Point[CompressedData["
+1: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
+          "]]}, "Charting`Private`Tag#1"]}}, <|
+     "HighlightElements" -> <|
+       "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>, 
+      "LayoutOptions" -> <|
+       "PanelPlotLayout" -> <||>, 
+        "PlotRange" -> {{0, 3.}, {0, 3.160357032576045}}, 
+        "Frame" -> {{False, False}, {False, False}}, "AxesOrigin" -> {0, 0}, 
+        "ImageSize" -> {360, 360/GoldenRatio}, "Axes" -> {True, True}, 
+        "LabelStyle" -> {}, "AspectRatio" -> GoldenRatio^(-1), "DefaultStyle" -> {
+          Directive[
+           PointSize[0.007333333333333334], 
+           RGBColor[0.368417, 0.506779, 0.709798], 
+           AbsoluteThickness[2]]}, 
+        "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+            Identity[
+             Part[#, 1]], 
+            Identity[
+             Part[#, 2]]}& ), 
+          "ScalingFunctions" -> {{Identity, Identity}, {
+            Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> False|>, 
+      "Meta" -> <|
+       "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, "Function" -> 
+        ListPlot, "GroupHighlight" -> False|>|>, 
+     "DynamicHighlight"]], {{}, {}}},
+  AspectRatio->NCache[GoldenRatio^(-1), 0.6180339887498948],
+  Axes->{True, True},
+  AxesLabel->{None, None},
+  AxesOrigin->{0, 0},
+  DisplayFunction->Identity,
+  Frame->{{False, False}, {False, False}},
+  FrameLabel->{{None, None}, {None, None}},
+  FrameTicks->{{Automatic, Automatic}, {Automatic, Automatic}},
+  GridLines->{None, None},
+  GridLinesStyle->Directive[
+    GrayLevel[0.5, 0.4]],
+  Method->{
+   "AxisPadding" -> Scaled[0.02], "DefaultBoundaryStyle" -> Automatic, 
+    "DefaultGraphicsInteraction" -> {
+     "Version" -> 1.2, "TrackMousePosition" -> {True, False}, 
+      "Effects" -> {
+       "Highlight" -> {"ratio" -> 2}, "HighlightPoint" -> {"ratio" -> 2}, 
+        "Droplines" -> {
+         "freeformCursorMode" -> True, 
+          "placement" -> {"x" -> "All", "y" -> "None"}}}}, "DefaultMeshStyle" -> 
+    AbsolutePointSize[6], "DefaultPlotStyle" -> {
+      Directive[
+       RGBColor[0.368417, 0.506779, 0.709798], 
+       AbsoluteThickness[2]], 
+      Directive[
+       RGBColor[0.880722, 0.611041, 0.142051], 
+       AbsoluteThickness[2]], 
+      Directive[
+       RGBColor[0.560181, 0.691569, 0.194885], 
+       AbsoluteThickness[2]], 
+      Directive[
+       RGBColor[0.922526, 0.385626, 0.209179], 
+       AbsoluteThickness[2]], 
+      Directive[
+       RGBColor[0.528488, 0.470624, 0.701351], 
+       AbsoluteThickness[2]], 
+      Directive[
+       RGBColor[0.772079, 0.431554, 0.102387], 
+       AbsoluteThickness[2]], 
+      Directive[
+       RGBColor[0.363898, 0.618501, 0.782349], 
+       AbsoluteThickness[2]], 
+      Directive[
+       RGBColor[1, 0.75, 0], 
+       AbsoluteThickness[2]], 
+      Directive[
+       RGBColor[0.647624, 0.37816, 0.614037], 
+       AbsoluteThickness[2]], 
+      Directive[
+       RGBColor[0.571589, 0.586483, 0.], 
+       AbsoluteThickness[2]], 
+      Directive[
+       RGBColor[0.915, 0.3325, 0.2125], 
+       AbsoluteThickness[2]], 
+      Directive[
+       RGBColor[0.40082222609352647`, 0.5220066643438841, 0.85], 
+       AbsoluteThickness[2]], 
+      Directive[
+       RGBColor[0.9728288904374106, 0.621644452187053, 0.07336199581899142], 
+       AbsoluteThickness[2]], 
+      Directive[
+       RGBColor[0.736782672705901, 0.358, 0.5030266573755369], 
+       AbsoluteThickness[2]], 
+      Directive[
+       RGBColor[0.28026441037696703`, 0.715, 0.4292089322474965], 
+       AbsoluteThickness[2]]}, "DomainPadding" -> Scaled[0.02], 
+    "PointSizeFunction" -> "SmallPointSize", "RangePadding" -> Scaled[0.05], 
+    "OptimizePlotMarkers" -> True, "IncludeHighlighting" -> "CurrentPoint", 
+    "HighlightStyle" -> Automatic, "OptimizePlotMarkers" -> True, 
+    "CoordinatesToolOptions" -> {"DisplayFunction" -> ({
+        Identity[
+         Part[#, 1]], 
+        Identity[
+         Part[#, 2]]}& ), "CopiedValueFunction" -> ({
+        Identity[
+         Part[#, 1]], 
+        Identity[
+         Part[#, 2]]}& )}},
+  PlotRange->{{0, 3.}, {0, 3.160357032576045}},
+  PlotRangeClipping->True,
+  PlotRangePadding->{{
+     Scaled[0.02], 
+     Scaled[0.02]}, {
+     Scaled[0.02], 
+     Scaled[0.05]}},
+  Ticks->{Automatic, Automatic}]], "Output",
+ CellChangeTimes->{
+  3.957805714520383*^9, {3.957805753177436*^9, 3.9578057589797907`*^9}, 
+   3.957813690036435*^9},
+ CellLabel->"Out[14]=",ExpressionUUID->"f3301a32-09e7-4772-8a39-49e5752f46bf"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"exponent$list", "/.", 
+  RowBox[{
+   RowBox[{"List", "[", 
+    RowBox[{"a_", ",", "b_"}], "]"}], ":>", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"a", "+", "1"}], ",", 
+     RowBox[{"b", "+", "a", "+", "1"}]}], "}"}]}]}]], "Input",
+ CellLabel->"In[15]:=",ExpressionUUID->"9a12a1c5-aa35-44cc-8ee8-f6440c4dcd30"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{
+    "0.010033444816053505`17.001450066395233", ",", 
+     "0.69085466168769944793224029530995954711`18.66211251056231"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.02006688963210701`17.302480062059214", ",", 
+     "0.69974144387858645286015073760036852559`18.65543103175106"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.0301003344481605151`17.478571321114895", ",", 
+     "0.70815808020999145343493886561977960655`18.64802121722636"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.0401337792642140201`17.603510057723195", ",", 
+     "0.71615177586223909458852252380601680546`18.652041475253103"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.0501672240802675251`17.70042007073125", ",", 
+     "0.72376595169266218260155428604686722429`18.645177838551675"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.0602006688963210301`17.77960131677888", ",", 
+     "0.7310403970249988443417815681111112725`18.63768218977309"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.0702341137123745352`17.84654810640949", ",", 
+     "0.73801144823610808506867052791075310336`18.652296537772568"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.0802675585284280402`17.904540053387176", ",", 
+     "0.74471218501876584808420798917833300075`18.653923899443708"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.0903010033444815452`17.955692575834558", ",", 
+     "0.75117263732147716112668697325377771766`18.65563176495015"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.1003344481605351612`18.001450066395236", ",", 
+     "0.75741999708673895900609904594531521502`18.651157015194205"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.1103678929765886663`18.04284275155346", ",", 
+     "0.76347882998278576216321537023114256314`18.653051716886825"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.1204013377926421713`18.080631312442858", ",", 
+     "0.76937128331723024015433204906664633115`18.663919940858253"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.1304347826086956763`18.115393418702073", ",", 
+     "0.77511728721304282442897544708402062781`18.69219207559615"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.1404682274247491813`18.14757810207347", ",", 
+     "0.78073474690660517743572717225921537382`18.68439663028397"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.1505016722408026864`18.177541325450917", ",", 
+     "0.78623972469134716610912527383414854593`18.676099349224984"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.1605351170568561914`18.205570049051158", ",", 
+     "0.79164661058220534918873900884949537938`18.69980063027513"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.1705685618729096964`18.23189898777351", ",", 
+     "0.79696828122363962102064282594786354292`18.69186908028135"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.1806020066889632014`18.25672257149854", ",", 
+     "0.80221624691768754214475749046440229184`18.683464638345942"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.1906354515050167064`18.28020366734806", ",", 
+     "0.8074007869204454908292173108542799986`18.70618248827414"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.2006688963210702115`18.302480062059217", ",", 
+     "0.8125310733575344941507556153862466344`18.69814319768736"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.2107023411371237165`18.323669361129152", ",", 
+     "0.81761528425309033269280993808667331387`18.708516811214672"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.2207357859531773325`18.34387274721744", ",", 
+     "0.82266070626350790603105174117429957446`18.71219236470228"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.2307692307692308376`18.363177902412826", ",", 
+     "0.82767382776590562809380145933291043846`18.703981146715613"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.2408026755852843426`18.381661308106843", ",", 
+     "0.83266042298057692841745994669388445413`18.719904683960703"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.2508361204013378476`18.399390075067274", ",", 
+     "0.83762562781321761417534921527292355853`18.711893868327703"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.2608695652173913526`18.416423414366054", ",", 
+     "0.84257400809265170374521507926353669647`18.722273961831146"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.2709030100334448576`18.43281383055422", ",", 
+     "0.8475096208574702154054222159836287221`18.717424548190646"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.2809364548494983627`18.448608097737452", ",", 
+     "0.85243606931449712438943876805951637897`18.727782028716216"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.2909698996655518677`18.46384806429419", ",", 
+     "0.85735655205609573503957120236815380827`18.740846766990224"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.3010033444816053727`18.4785713211149", ",", 
+     "0.86227390708447201887679994725070646951`18.733305870612167"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.3110367892976588777`18.492811760229507", ",", 
+     "0.86719065115082765603173369062839829388`18.72536841584332"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.3210702341137123828`18.50660004471514", ",", 
+     "0.87210901487710883114034485516348244993`18.74268738237254"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.3311036789297658878`18.51996400627312", ",", 
+     "0.87703097408867114123870015420287896076`18.734980114835903"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.3411371237458193928`18.532928983437486", ",", 
+     "0.88195827774850339193944540993343940705`18.726884162432256"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.3511705685618728978`18.54551811074551", ",", 
+     "0.88689247284783949875000504779529188401`18.74399693865286"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.3612040133779264028`18.55775256716252", ",", 
+     "0.89183492657443937768337444334050753412`18.736068450556374"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.3712374581939799079`18.56965179046223", ",", 
+     "0.89678684604871777374120267496380437333`18.756043138015205"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.3812709030100334129`18.581233663012043", ",", 
+     "0.90174929588903581920997663673857013249`18.748534935913995"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.3913043478260869179`18.592514673421732", ",", 
+     "0.90672321384116441723172119233430844193`18.740658817575284"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.4013377926421404229`18.6035100577232", ",", 
+     "0.91170942468279397599293595599116425462`18.759047901064474"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.4113712374581939279`18.61423392311497", ",", 
+     "0.91670865259204307514681609262006324565`18.751530546831013"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.421404682274247433`18.624699356793133", ",", 
+     "0.92172153214910910681933095020578477868`18.74365449127039"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.431438127090300938`18.63491852197482", ",", 
+     "0.92674861812222036065626785412999981862`18.75948505506564"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.441471571906354554`18.644902742881424", ",", 
+     "0.93179039417290890052786848893271905915`18.75186242772456"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.4515050167224080591`18.654662580170577", ",", 
+     "0.93684728060109561105788299460411564975`18.75337871348036"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.4615384615384615641`18.664207898076807", ",", 
+     "0.94191964123739269934663345748985159353`18.759696699428947"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.4715719063545150691`18.673547924330954", ",", 
+     "0.94700778957839124031085062652782442342`18.752004388736882"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.4816053511705685741`18.682691303770824", ",", 
+     "0.95211199425020489075839279426018807901`18.759915514822424"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.4916387959866220791`18.691646146423746", ",", 
+     "0.95723248387617152215554156305623500891`18.75240426421201"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.5016722408026755842`18.700420070731255", ",", 
+     "0.96236945141632037326399706327218293544`18.76304136393572"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.5117056856187290892`18.70902024249317", ",", 
+     "0.96752305803870463775939427569920590548`18.785533948993116"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.5217391304347825942`18.717453410030032", ",", 
+     "0.97269343657607507288228069117903162326`18.791489020047585"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.5317725752508360992`18.725725935996024", ",", 
+     "0.97788069461548681237162768918856724134`18.784007080570355"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.5418060200668896043`18.7338438262182", ",", 
+     "0.98308491726309492477672341350766842915`18.78528853784172"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.5518394648829431093`18.74181275588948", ",", 
+     "0.98830616962176106634649687642487994177`18.79983458394366"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.5618729096989967253`18.749638093401433", ",", 
+     "0.99354449901490171003408999494420055891`18.79249238240019"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.5719063545150502303`18.757324922067728", ",", 
+     "0.99879993698628285674605154145968032127`18.793864956536616"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.5819397993311037354`18.76487805995817", ",", 
+     "1.00407250110218506740355610315364281291`18.806885660692334"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.5919732441471572404`18.77230207803738", ",", 
+     "1.0093621965794227041070428716609391453`18.799622038899777"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.6020066889632107454`18.779601316778876", ",", 
+     "1.01466901776006126517627795797807299232`18.81675618114603"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.6120401337792642504`18.786779901406", ",", 
+     "1.01999294945142366027478408741900431604`18.809753658269965"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.6220735785953177555`18.793841755893485", ",", 
+     "1.02533396814782981077777087485207675942`18.80242011895365"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.6321070234113712605`18.80079061584882", ",", 
+     "1.0306920431487390725555936613566247386`18.81668334936979"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.6421404682274247655`18.80763004037912", ",", 
+     "1.03606713758631890991122245257368693164`18.809499880523834"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.6521739130434782705`18.814363423038092", ",", 
+     "1.04145920937397721411628337406839357981`18.829861308453605"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.6622073578595317755`18.820994001937102", ",", 
+     "1.04686821208614704759723394285890411947`18.83601314636249"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.6722408026755852806`18.82752486909606", ",", 
+     "1.05229409577844276996890915836830447516`18.82941965610307"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.6822742474916387856`18.83395897910147", ",", 
+     "1.05773680775626248359922727913942629578`18.822515967519855"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.6923076923076922906`18.84029915713249", ",", 
+     "1.0631962932990104049869318876229922381`18.815300416493123"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.7023411371237457956`18.84654810640949", ",", 
+     "1.06867249634631149871546718969788828982`18.834331891016035"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.7123745819397993007`18.852708415114307", ",", 
+     "1.07416536015181547715926812435631761443`18.82746249210012"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.7224080267558528057`18.8587825628265", ",", 
+     "1.0796748279095671556004254140352181511`18.82929555747868"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.7324414715719064217`18.86477292651569", ",", 
+     "1.08520084335732439130688960217154392214`18.838708696060955"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.7424749163879599267`18.87068178612621", ",", 
+     "1.09074335136066214700695032166347782357`18.83186672559823"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.7525083612040134318`18.876511329786933", ",", 
+     "1.09630229848125175290348092695507186103`18.854486634827147"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.7625418060200669368`18.882263658676028", ",", 
+     "1.10187763353224355767627541559190808318`18.848172820873145"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.7725752508361204418`18.887940791567715", ",", 
+     "1.10746930812331264164772090583191538775`18.841579727650817"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.7826086956521739468`18.893544669085713", ",", 
+     "1.11307727719759515452824826005731871069`18.834706804412857"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.7926421404682274519`18.899077157685674", ",", 
+     "1.11870149956235298929214583934055197932`18.856818481570805"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.8026755852842809569`18.904540053387176", ",", 
+     "1.12434193841500217335834427884007843726`18.850467834745892"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.8127090301003344619`18.909935085273887", ",", 
+     "1.12999856186579935699014943148198485019`18.84385274108551"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.8227424749163879669`18.915263918778948", ",", 
+     "1.13567134345825935208527979316834883763`18.86372335768841"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.8327759197324414719`18.920528158771308", ",", 
+     "1.14136026268816912801206035570164033812`18.85758112649508"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.842809364548494977`18.925729352457118", ",", 
+     "1.14706530552180667863618726328096967515`18.85119095226686"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.852842809364548482`18.930868992109527", ",", 
+     "1.15278646491381532685093849610640545395`18.87145376709571"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.862876254180601987`18.935948517638803", ",", 
+     "1.15852374132497839906694861171068804622`18.865570063863665"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.872909698996655492`18.940969319013853", ",", 
+     "1.16427714323996301263128314428019140114`18.859456141412014"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.8829431438127091081`18.945932738545405", ",", 
+     "1.17004668768495576718236623552350057969`18.871456000687676"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.8929765886287626131`18.950840073040148", ",", 
+     "1.17583240074493990401893406087862183735`18.870630199339658"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.90301003344481611812`19.95569257583456", ",", 
+     "1.18163431808021974504652750833678893857`19.22484095202374"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.91304347826086962314`19.96049145871633", ",", 
+     "1.18745248544165614025364423712617963324`19.20885921962844"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.92307692307692312816`19.965237893740788", ",", 
+     "1.19328695918397309714591551556112841762`19.256124433159858"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.93311036789297663319`19.96993301494917", ",", 
+     "1.19913780677629573059959257388125860575`19.238863860934195"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.94314381270903013821`19.974577919994935", ",", 
+     "1.20500510730903847836784364549621878691`19.29327035258131"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.95317725752508364323`19.97917367168408", ",", 
+     "1.21088895199609891376684422479339093881`19.276496189087684"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.96321070234113714825`19.9837212994348", ",", 
+     "1.21678944467119738048804918302809829685`19.259673283008016"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.97324414715719065327`19.988221800661478", ",", 
+     "1.22270670227713491111369864183952841846`19.306349908952605"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.9832775919732441583`19.99267614208773", ",", 
+     "1.2286408553465885665397887584731056736`19.29289123424516"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "0.993311036789297663319`20.997085260992783", ",", 
+     "1.23459204847300583438360556957613721509`19.340832312113704"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.003344481605351168341`21.001450066395233", ",", 
+     "1.24056044077005625060353697943544507953`19.36920440236524"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.01337792642140467336`20.005771440177877", ",", 
+     "1.24654620631801257888047606914156013145`19.300493013816247"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.02341137123745817838`20.010050238157152", ",", 
+     "1.25254953459535452747483523635904471991`19.284401075184093"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.03344481605351168341`20.014287291100405", ",", 
+     "1.2585706308938129387302197389181930762`19.31748389882787"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.04347826086956518843`20.018483405694017", ",", 
+     "1.26460971671503458938306740901503438876`19.3017217476829"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.05351170568561869345`20.02263936546517", ",", 
+     "1.27066703014692020183265320405506656478`19.305889713045023"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.06354515050167219847`20.026755931660002", ",", 
+     "1.27674282621774416098082682954318897642`19.366986433716967"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.0735785953177257035`20.030833844080448", ",", 
+     "1.28283737722602606884156748497676588188`19.352022292296354"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.08361204013377920852`20.034873821882183", ",", 
+     "1.28895097304412017244328624382282618569`19.337040567289524"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.09364548494983271354`20.038876564335858", ",", 
+     "1.29508392139353104248883623632321008899`19.322051245395503"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.1036789297658862186`19.04284275155346", ",", 
+     "1.30123654808982287808465543383037174748`18.92637301173045"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.1137123745819397236`19.04677304518189", ",", 
+     "1.30740919725512478543405488944035098524`18.94604580904849"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.1237458193979934507`19.050668089065415", ",", 
+     "1.31360223149612727162596190953966178118`18.941545923624854"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.1337792642140469557`19.05452850987865", ",", 
+     "1.3198160320455907762653812158644357076`18.936899320750875"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.1438127090301004607`19.058354917731705", ",", 
+     "1.32605099886530848047782508710404323451`18.932109548353296"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.1538461538461539657`19.062147906748844", ",", 
+     "1.33230755070861911093719885820684295849`18.951754614474975"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.1638795986622074707`19.065908055622153", ",", 
+     "1.33858612514054893609702330517328991547`18.947429875725636"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.1739130434782609758`19.069635928141395", ",", 
+     "1.34488717851376501779502732574129117884`18.942978753158265"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.1839464882943144808`19.07333207370136", ",", 
+     "1.35121118589859580290522043416643520858`18.967952396258262"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.1939799331103679858`19.076997027787762", ",", 
+     "1.35755864096550761675027114616777686395`18.964165239881783"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.2040133779264214908`19.08063131244286", ",", 
+     "1.36393005581845536761843150651339413764`18.960271376805512"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.2140468227424749958`19.084235436711687", ",", 
+     "1.37032596077777655745510348679684898832`18.956275154054847"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.2240802675585285009`19.08780989706998", ",", 
+     "1.37674690411131317139884059596482738261`18.95218126940619"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.2341137123745820059`19.091355177834632", ",", 
+     "1.38319345171269083949634060311546319967`18.97738462398405"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.2441471571906355109`19.09487175155747", ",", 
+     "1.38966618672579873304538485966616796954`18.973970190307423"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.2541806020066890159`19.098360079403292", ",", 
+     "1.39616570911474221442467696868932212992`18.97047813267847"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.264214046822742521`19.1018206115128", ",", 
+     "1.40269263517865357451865517689614592295`18.96691350733006"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.274247491638796026`19.10525378735119", ",", 
+     "1.40924759701106728076351303615315197538`18.990689571993254"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.284280936454849531`19.1086600360431", ",", 
+     "1.41583124190365077782636842535556225138`18.987777190766913"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.294314381270903036`19.112039776694484", ",", 
+     "1.42244423169442588288696746599656838623`18.984811916467596"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.304347826086956541`19.115393418702073", ",", 
+     "1.42908724206075408579419402078715512998`18.981799091741546"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.3143812709030100461`19.118721362050998", ",", 
+     "1.43576096175766745215476934928203767428`18.978744335750594"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.3244147157190635511`19.122023997601083", ",", 
+     "1.4424660918023466763157971984529104521`19.003456722819063"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.3344481605351170561`19.12530170736232", ",", 
+     "1.44920334460578228102062712631941344015`19.00106151894836"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.3444816053511705611`19.12855486476004", ",", 
+     "1.45597344305296364937538923115558374953`18.99864209853879"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.3545150501672240662`19.13178383489024", ",", 
+     "1.46277711953315962619993282599516277459`18.99620419955639"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.3645484949832775712`19.134988974765452", ",", 
+     "1.4696151149220931056330729334165229726`18.99375380186448"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.3745819397993310762`19.138170633551642", ",", 
+     "1.47648817751815130717561107505920448615`19.01935742402023"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.3846153846153845812`19.14132915279647", ",", 
+     "1.48339706193493300442604777929947701833`19.017558094863176"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.3946488294314380862`19.144464866649326", ",", 
+     "1.49034252795273497660213751924137046513`19.015761467555823"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.4046822742474915913`19.14757810207347", ",", 
+     "1.49732533933183480910884817083468914426`19.013973521117556"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.4147157190635450963`19.150669179050613", ",", 
+     "1.50434626259060476425242845337744814792`19.012200450617037"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.4247491638795986013`19.153738410778292", ",", 
+     "1.51140606575176997015679286839915116266`19.01394297465474"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.4347826086956521063`19.1567861038603", ",", 
+     "1.51850551706030733269901734696593944646`19.033516168557803"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.4448160535117056114`19.159812558490483", ",", 
+     "1.5256453836766736190352670683591554249`19.031914772775117"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.4548494983277593384`19.16281806863021", ",", 
+     "1.53282643034926201762768056716379366176`19.051568543426377"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.4648829431438128434`19.165802922179672", ",", 
+     "1.54004941807009216248057640671318855712`19.05070299786476"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.4749163879598663485`19.16876740114341", ",", 
+     "1.54731510271795121771899858636306997746`19.0495862335149"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.4849498327759198535`19.17171178179019", ",", 
+     "1.55462423369327211774781040016648087113`19.048505951783913"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.4949832775919733585`19.174636334807506", ",", 
+     "1.56197755254914770856200186385683533471`19.065426473645683"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.5050167224080268635`19.177541325450914", ",", 
+     "1.56937579162299972810817528819387459751`19.06475403397024"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.5150501672240803686`19.180427013688405", ",", 
+     "1.57681967267338922104565978144253214514`19.064132131556807"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.5250836120401338736`19.183293654340005", ",", 
+     "1.58430990552659207301649019668404953226`19.06356796098415"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.5351170568561873786`19.186141497212834", ",", 
+     "1.59184718673746498785421998908610860055`19.078002726859314"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.5451505016722408836`19.188970787231696", ",", 
+     "1.59943219826918978600950051342296943994`19.077801332348887"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.5551839464882943886`19.191781764565526", ",", 
+     "1.60706560619637782185101018442908570014`19.07767227330164"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.5652173913043478937`19.194574664749695", ",", 
+     "1.61474805943598365666037563101721180457`19.089723543276456"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.5752508361204013987`19.197349718804467", ",", 
+     "1.62248018851036024028486791767845588287`19.106112582623787"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.5852842809364549037`19.200107153349656", ",", 
+     "1.63026260434666825957911825059974457502`19.106628716202906"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.5953177257525084087`19.202847190715687", ",", 
+     "1.63809589711672140563248053968234396139`19.107228814871906"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.6053511705685619138`19.20557004905116", ",", 
+     "1.64598063512115985807256381763315083895`19.10792002163008"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.6153846153846154188`19.208275942427083", ",", 
+     "1.65391736372166768041724656799504499781`19.108709709812018"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.6254180602006689238`19.210965080937868", ",", 
+     "1.6619066043247348436722595389490865033`19.109605490759602"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.6354515050167224288`19.213637670799194", ",", 
+     "1.66994885342025183099201223796039071133`19.11061522289946"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.6454849498327759338`19.21629391444293", ",", 
+     "1.67804458167793007716163984075953151778`19.128035792244276"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.6555183946488294389`19.21893401060914", ",", 
+     "1.686194233104349309260451505492668899`19.12942576628539"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.6655518394648829439`19.22155815443529", ",", 
+     "1.69439822426309034206466872864617605983`19.130937728527257"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.6755852842809364489`19.224166537542818", ",", 
+     "1.70265694356017106648174575034553991956`19.132579504384527"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.6856187290969899539`19.2267593481211", ",", 
+     "1.7109707505966680406430152751964456373`19.134359180197936"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.695652173913043459`19.22933677100891", ",", 
+     "1.71933997559014965960321542718269301639`19.141000572660385"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.705685618729096964`19.23189898777351", ",", 
+     "1.72776491886617369861648491227442159173`19.152826973391946"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.715719063545150469`19.234446176787387", ",", 
+     "1.73624585042085838558122629622252942283`19.155075640677087"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.725752508361203974`19.23697851330278", ",", 
+     "1.74478300955514517067492968733908349609`19.157475047779815"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.735785953177257479`19.23949616952403", ",", 
+     "1.75337660458114595537963967506116307973`19.160033437975848"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.7458193979933109841`19.241999314677834", ",", 
+     "1.7620268126005747968056141607233419637`19.162759357045942"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.7558528428093644891`19.244488115081527", ",", 
+     "1.77073377935501023098412670902876710648`19.173690434325003"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.7658862876254182162`19.246962734209387", ",", 
+     "1.77949761914743163403039686323269604401`19.184092664473553"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.7759197324414717212`19.24942333275704", ",", 
+     "1.78831841483416454462469813325428022912`19.187197519010333"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.7859531772575252262`19.251870068704125", ",", 
+     "1.7971962178861154339902045384957898433`19.190470953442908"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.7959866220735787312`19.254303097375125", ",", 
+     "1.8061310485178932851480795399207681239`19.19392118049184"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.8060200668896322362`19.25672257149854", ",", 
+     "1.81512289588317615793172023922925702132`19.197556747166242"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.8160535117056857413`19.259128641264418", ",", 
+     "1.82417171833445768919888721958945364518`19.201386563771184"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.8260869565217392463`19.261521454380308", ",", 
+     "1.83327744374504798499381259784194216472`19.205419936425766"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.8361204013377927513`19.263901156125662", ",", 
+     "1.84243996989104827705782637478023001525`19.21523981342041"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.8461538461538462563`19.266267889404773", ",", 
+     "1.85165916489079003064245768395244640001`19.22455787568134"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.8561872909698997614`19.268621794798246", ",", 
+     "1.86093486769913224809790354550811247025`19.22880260139557"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.8662207357859532664`19.270963010613148", ",", 
+     "1.87026688865376039614608209791930512884`19.233243577106105"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.8762541806020067714`19.273291672931734", ",", 
+     "1.87965501007059118512572818957256581852`19.237889605903433"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.8862876254180602764`19.275607915658913", ",", 
+     "1.88909898688526554122793123328829117008`19.24274992203711"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.8963210702341137814`19.277911870568477", ",", 
+     "1.89859854733756983395957309594032719606`19.24783423210886"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.9063545150501672865`19.280203667348065", ",", 
+     "1.90815339369561047683141999946884589114`19.253152761111753"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.9163879598662207915`19.282483433642962", ",", 
+     "1.91776320301650526438444759832098514675`19.25995813716243"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.9264214046822742965`19.284751295098786", ",", 
+     "1.92742762794030935003274345418239971085`19.2685615921976"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.9364548494983278015`19.287007375403007", ",", 
+     "1.93714629751386663112524226657047758893`19.2738960776302"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.9464882943143813065`19.289251796325463", ",", 
+     "1.94691881804132758420700079254302092141`19.279449925962272"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.9565217391304348116`19.291484677757747", ",", 
+     "1.95674477395804926773791610562675819593`19.285232714250107"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.9665551839464883166`19.29370613775171", ",", 
+     "1.96662372872462145598878488633543422685`19.291254569995907"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.9765886287625418216`19.295916292556825", ",", 
+     "1.976555225737858189667796804404841088`19.294297680573777"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.9866220735785953266`19.298115256656764", ",", 
+     "1.98653878925561879030003838730420338997`19.292215756935608"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "1.9966555183946488317`19.30030314280494", ",", 
+     "1.99657392533239242539573386406187165757`19.28995713550414"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.006688963210702337`18.302480062059217", ",", 
+     "2.0066601227626817021038401439737646138`18.30095536217937"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.016722408026756064`18.304646123815726", ",", 
+     "2.01679685402932688457263822513437462157`18.302941820202047"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.026755852842809347`18.30680143584186", ",", 
+     "2.02698357625397651051171316969973685363`18.304685482439147"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.036789297658863074`18.308946104308447", ",", 
+     "2.03721973214707411146669003744055398454`18.30640862987042"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.046822742474916357`18.311080233821134", ",", 
+     "2.04750475095479795383822627071470935508`18.30811081835754"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.056856187290970084`18.31320392745099", ",", 
+     "2.05783804940056063554697486194246847015`18.309791616967637"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.066889632107023367`18.315317286764387", ",", 
+     "2.06821903261877739380926250607474042842`18.31145060842956"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.076923076923077094`18.317420411852154", ",", 
+     "2.07864709507875568606570760471204843497`18.313087389550756"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.086956521739130377`18.319513401357998", ",", 
+     "2.08912162149669528026359709000629815317`18.31502212721707"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.096989966555184104`18.32159635250629", ",", 
+     "2.0996419877339159507813516200748509067`18.3166486216638"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.107023411371237387`18.323669361129156", ",", 
+     "2.11020756167958267950520521766229295737`18.318891726668245"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.117056856187291114`18.325732521692927", ",", 
+     "2.12081770411635223099888732049141421578`18.320557968131737"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.127090301003344397`18.327785927323987", ",", 
+     "2.13147176956742890057252307934734118411`18.322181853629115"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.137123745819398124`18.329829669833973", ",", 
+     "2.1421691071237674444367353674712354901`18.323784498363846"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.147157190635451407`18.331863839744425", ",", 
+     "2.15290906125019390497503079097267560098`18.325365596200886"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.157190635451505134`18.33388852631084", ",", 
+     "2.16369097256942051036553662186404119531`18.326924854245686"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.167224080267558417`18.335903817546164", ",", 
+     "2.17451417862299388024908743795548624198`18.329358099502517"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.177257525083612144`18.337909800243764", ",", 
+     "2.18537801460841896270815778198407751854`18.33093709791414"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.187290969899665427`18.33990655999984", ",", 
+     "2.19628181409172310618526483720072798206`18.332494982111253"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.197324414715719154`18.341894181235354", ",", 
+     "2.20722490969496377512885007221708675677`18.334031458102107"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.207357859531772437`18.343872747217443", ",", 
+     "2.21820663375816660313807630522946973739`18.335546242047936"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.217391304347826164`18.345842340080345", ",", 
+     "2.22922631897537627548343003353145727491`18.337546097429193"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.227424749163879447`18.34780304084587", ",", 
+     "2.24028329900459345258429443001581311136`18.33904714320264"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.237458193979933174`18.349754929443396", ",", 
+     "2.25137690905140738847557877911380860668`18.340793401264794"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.247491638795986901`18.351698084729396", ",", 
+     "2.26250648642629506155478119290594973998`18.344030648039947"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.257525083612040184`18.353632584506595", ",", 
+     "2.27367137107562483347375657222565598201`18.345576549666927"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.267558528428093911`18.355558505542636", ",", 
+     "2.28487090608643004501681541692219025652`18.347103008247746"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.277591973244147194`18.357475923588357", ",", 
+     "2.29610443816517410142296544003699937844`18.348609855849606"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.287625418060200921`18.35938491339569", ",", 
+     "2.30737131809072919854209319950543350759`18.350096934531898"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.297658862876254204`18.361285548735122", ",", 
+     "2.31867090114189594105911367361352158948`18.351564096267605"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.307692307692307931`18.363177902412826", ",", 
+     "2.33000254749982083585356790394868437598`18.353011202852166"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.317725752508361214`18.36506204628738", ",", 
+     "2.3413656226257308285485726045646960042`18.354438125800648"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.327759197324414941`18.366938051286134", ",", 
+     "2.35275949761446235251487798352393402578`18.357483848113162"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.337792642140468224`18.368805987421254", ",", 
+     "2.36418354952428941675642776566315774254`18.359437354968584"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.347826086956521952`18.370665923805376", ",", 
+     "2.37563716168359061826764438911306407851`18.360898563046476"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.357859531772575234`18.372517928666973", ",", 
+     "2.38711972397493455493252364424759338249`18.36234100729398"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.367892976588628962`18.374362069365343", ",", 
+     "2.39863063309721071188432039747949388484`18.363764593788552"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.377926421404682245`18.37619841240534", ",", 
+     "2.41016929280640404137102290156497481806`18.365169236667086"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.387959866220735972`18.378027023451747", ",", 
+     "2.4217351141356875435227597875459863032`18.36655485799035"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.397993311036789255`18.379847967343373", ",", 
+     "2.43332751559549132425130307658690401026`18.369820812441606"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.408026755852842982`18.381661308106843", ",", 
+     "2.44494592335425055627030986970015532515`18.371534611270317"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.418060200668896265`18.383467108970102", ",", 
+     "2.45658977140047038557564434062651110968`18.372948565925668"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.428093645484949992`18.385265432375668", ",", 
+     "2.46825850168686876326201076224772125076`18.37434474316616"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.438127090301003275`18.387056339993546", ",", 
+     "2.47995156425724629546435081687596946462`18.37572309181852"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.448160535117057002`18.388839892733962", ",", 
+     "2.49166841735681598537571623312625650165`18.377083567140236"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.458193979933110285`18.390616150759765", ",", 
+     "2.5034085275266785127339533293106574964`18.378426130675926"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.468227424749164012`18.392385173498614", ",", 
+     "2.51517136968314409736303057222748815406`18.379750750111956"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.478260869565217295`18.394147019654902", ",", 
+     "2.52695642718258432000915154944234822807`18.38217137975519"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.488294314381271022`18.39590174722145", ",", 
+     "2.53876319187250562592011049497114244366`18.38465134485956"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.498327759197324305`18.39764941349097", ",", 
+     "2.55059116412951848223387161276851531474`18.38839157420945"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.508361204013378032`18.399390075067274", ",", 
+     "2.5624398528848537574197865881221241481`18.39047461043194"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.518394648829431315`18.401123787876273", ",", 
+     "2.57430877563809244014539104035992824219`18.391884286066144"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.528428093645485042`18.40285060717678", ",", 
+     "2.58619745845973125273491336487890762707`18.39327824424054"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.538461538461538325`18.40457058757105", ",", 
+     "2.59810543598321289556712457331373671472`18.394656461531312"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.548494983277592052`18.406283783015173", ",", 
+     "2.61003225138704521091568724005940498319`18.396018918782612"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.558528428093645335`18.40799024682919", ",", 
+     "2.62197745636756182147864885460721321669`18.39736560099281"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.568561872909699062`18.409690031707083", ",", 
+     "2.63394061110294214341800187907867227727`18.398696497201527"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.578595317725752789`18.41138318972653", ",", 
+     "2.64592128420902440939491982678517427365`18.40001160037757"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.588628762541806072`18.413069772358465", ",", 
+     "2.65791905268745740982436273729727127709`18.401310907307895"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.598662207357859799`18.414749830476488", ",", 
+     "2.66993350186671198409609712655635094946`18.40259441848779"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.608695652173913082`18.416423414366054", ",", 
+     "2.68196422533646049234462241681047371128`18.403862138012332"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.618729096989966809`18.418090573733515", ",", 
+     "2.69401082487581537639385434569255490533`18.40511407346932"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.628762541806020092`18.41975135771498", ",", 
+     "2.70607291037587661660338532906394411518`18.40635023583366"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.638795986622073819`18.42140581488499", ",", 
+     "2.71815009975706472862437199660506444231`18.407570639363446"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.648829431438127102`18.423053993265064", ",", 
+     "2.73024201888163713044440062655743512452`18.408775301497645"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.658862876254180829`18.424695940332043", ",", 
+     "2.74234830146183772214787051673365717373`18.409964242755642"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.668896321070234112`18.4263317030263", ",", 
+     "2.75446858896405073005806987683418620819`18.41113748663851"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.678929765886287839`18.42796132775981", ",", 
+     "2.76660253050934419786036930870611886462`18.412295059532205"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.688963210702341122`18.429584860424022", ",", 
+     "2.77874978277076403279017420818508293805`18.418671611028287"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.698996655518394849`18.431202346397644", ",", 
+     "2.79091000986772240319557603892071435136`18.41992850732785"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.709030100334448132`18.43281383055422", ",", 
+     "2.80308288325780911706220491556443023078`18.42117121990185"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.719063545150501859`18.43441935726964", ",", 
+     "2.8152680816263338044670185001698035627`18.42239976986476"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.729096989966555142`18.436018970429433", ",", 
+     "2.82746529077389439765623516358274372019`18.42361418051508"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.739130434782608869`18.437612713435993", ",", 
+     "2.8396742035022512315112919462871888516`18.424814477261563"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.749163879598662152`18.439200629215623", ",", 
+     "2.85189451949877226022510065020403271471`18.426000687551213"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.759197324414715879`18.4407827602255", ",", 
+     "2.86412594521970228447684738792417539524`18.42717284079912"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.769230769230769162`18.44235914846045", ",", 
+     "2.87636819377247741869877255726340254611`18.428330968320097"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.77926421404682289`18.443929835459684", ",", 
+     "2.88862098479732982511573207763876211416`18.429475103262128"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.789297658862876172`18.44549486231331", ",", 
+     "2.90088404434837151705377582380794322126`18.43060528054157"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.7993311036789299`18.447054269668833", ",", 
+     "2.91315710477435558744396778893932339042`18.431721536780177"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.809364548494983183`18.448608097737452", ",", 
+     "2.92543990459930918223649533379969978157`18.432823910243833"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.81939799331103691`18.450156386300314", ",", 
+     "2.93773218840320782607347227382750293767`18.433912440783065"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.829431438127090193`18.451699174714594", ",", 
+     "2.9500337067028319877261227291075648519`18.438546549813186"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.83946488294314392`18.453236501919527", ",", 
+     "2.96234421583298942063999970174536866427`18.439681116998035"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.849498327759197203`18.454768406442273", ",", 
+     "2.97466347782819928581925956600173812828`18.4426681241102"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.85953177257525093`18.456294926403746", ",", 
+     "2.98699126030501864987323659275152517219`18.44451222502267"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.869565217391304213`18.45781609952428", ",", 
+     "2.99932733634508250861132815513187946209`18.44566196224657"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.87959866220735794`18.459331963129227", ",", 
+     "3.0116714843789972352466005408429022502`18.446799184448725"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.889632107023411223`18.460842554154464", ",", 
+     "3.02402348807117617630004426224339796857`18.447923928151727"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.89966555183946495`18.462347909151784", ",", 
+     "3.03638313620571996586853672731032345796`18.44903623093846"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.909698996655518677`18.46384806429419", ",", 
+     "3.04875022257342109584525690007614322725`18.45013613141183"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.91973244147157196`18.46534305538114", ",", 
+     "3.06112454585996052495639646219677102441`18.451223669155812"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.929765886287625687`18.466832917843654", ",", 
+     "3.07350590953539787932736269205438561572`18.452298884697807"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.93979933110367897`18.468317686749344", ",", 
+     "3.08589412174499088991779664899887731556`18.453361819472295"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.949832775919732697`18.46979739680739", ",", 
+     "3.09828899520139945661414965651878115592`18.454412515785666"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.95986622073578598`18.4712720823734", ",", 
+     "3.11069034707836171136413112627350774305`18.455451016782305"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.969899665551839707`18.472741777454175", ",", 
+     "3.12309799890584117428062733480123066101`18.45647736641185"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.97993311036789299`18.474206515712446", ",", 
+     "3.13551177646672376711000004420276377035`18.457491609397533"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "2.989966555183946717`18.47566633047149", ",", 
+     "3.14793150969508469901338317235174685678`18.458493791205683"}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+    "3.`18.477121254719663", ",", 
+     "3.16035703257604471437825915668209132708`18.459483958016285"}], "}"}]}],
+   "}"}]], "Output",
+ CellChangeTimes->{3.957813698261879*^9},
+ CellLabel->"Out[15]=",ExpressionUUID->"82dadf0a-ab29-4173-ac29-19b8c9697e13"]
+}, Open  ]]
+},
+WindowSize->{808, 870},
+WindowMargins->{{162, Automatic}, {-94, Automatic}},
+FrontEndVersion->"14.1 for Mac OS X ARM (64-bit) (July 16, 2024)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"c0917690-fbb2-4d8d-bb46-b9a72889f0fb"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 175, 2, 29, "Input",ExpressionUUID->"95097388-7b16-45a7-b159-7e113328b32c"],
+Cell[732, 24, 267, 5, 29, "Input",ExpressionUUID->"771794be-4c0b-41c1-b878-09bb61306f79"],
+Cell[1002, 31, 696, 11, 29, "Input",ExpressionUUID->"01065c6b-cfea-4d27-a5f9-ab40f7bcb98f"],
+Cell[1701, 44, 419, 10, 29, "Input",ExpressionUUID->"6b4afc99-358d-4751-9fa5-73fdf73b7eb4"],
+Cell[CellGroupData[{
+Cell[2145, 58, 342, 8, 29, "Input",ExpressionUUID->"bb11dc61-6d89-49f1-97e4-931a9183c9c7"],
+Cell[2490, 68, 628, 11, 33, "Output",ExpressionUUID->"6cc89632-c64c-4d3c-a12e-efaca6881e24"]
+}, Open  ]],
+Cell[3133, 82, 360, 8, 49, "Input",ExpressionUUID->"e90cf588-7f72-45a3-a6a2-a4ad545383c7"],
+Cell[3496, 92, 535, 12, 49, "Input",ExpressionUUID->"669852d6-6dc5-42d1-aa8e-9e1a23813f10"],
+Cell[CellGroupData[{
+Cell[4056, 108, 341, 8, 29, "Input",ExpressionUUID->"70838420-0813-4bec-884d-aa9d96f30100"],
+Cell[4400, 118, 425, 8, 53, "Output",ExpressionUUID->"33f2f5fc-7a40-48b3-b8b2-f008054fb9e3"]
+}, Open  ]],
+Cell[4840, 129, 570, 15, 70, "Input",ExpressionUUID->"e8ffa17d-e7a7-44d1-a290-7425036285e5"],
+Cell[5413, 146, 573, 15, 70, "Input",ExpressionUUID->"cd591232-b2f8-4b0e-93c5-ad4ebcff6444"],
+Cell[5989, 163, 241, 5, 29, "Input",ExpressionUUID->"ff15e037-ebcd-4d42-b4ab-fed3c2aa5750"],
+Cell[6233, 170, 972, 26, 70, "Input",ExpressionUUID->"0c74c12a-8f53-4ca8-ad70-272794534c2f"],
+Cell[7208, 198, 658, 17, 70, "Input",ExpressionUUID->"d6748a3e-119b-47ca-a9c8-0bbee89f79f0"],
+Cell[CellGroupData[{
+Cell[7891, 219, 442, 12, 29, "Input",ExpressionUUID->"9a1e4693-0375-478f-891a-caffa53c07ca"],
+Cell[8336, 233, 23770, 454, 243, "Output",ExpressionUUID->"f3301a32-09e7-4772-8a39-49e5752f46bf"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[32143, 692, 335, 9, 29, "Input",ExpressionUUID->"9a12a1c5-aa35-44cc-8ee8-f6440c4dcd30"],
+Cell[32481, 703, 50897, 1497, 5143, "Output",ExpressionUUID->"82dadf0a-ab29-4173-ac29-19b8c9697e13"]
+}, Open  ]]
+}
+]
+*)
+
