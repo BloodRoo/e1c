@@ -1,0 +1,581 @@
+\documentclass[UTF8,a4paper,11pt]{ctexart}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue
+}
+
+\title{\texorpdfstring{\(Q\)}{Q}-dependence 指数提取方法说明}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{结论}
+
+当前 pp notebook 中提取 \(Q\)-dependence 指数的代数定义，与
+\path{Pythia_e+e-/analyze_data.nb} 中的方法一致。
+二者的差别包括输入数据格式和归一化对象：
+e\(^+\)e\(^-\) 版本从 \texttt{.dat} 复数矩阵读入并按 event count 归一化；
+pp 版本从 ROOT 文件中的 \texttt{TH2D} 读入并按 accepted jets 归一化。
+线性拟合和 \(1-\Delta_L\) 的构造完全对应。复对数 branch 处理则修正了
+原 Mathematica 实现中使用 \(\pi/2\) 阈值并且只加减一次 \(2\pi\) 的问题。
+除 branch 之外，pp 迁移还引入了两类需要单独验证的物理定义：
+拟合横轴 \(Q\) 与 jet 内能量分数的选择，以及硬过程通道标签与重建
+quark/gluon jet 的关系。这些问题不改变 notebook 中的代数运算，但会改变
+最后提取出的 slope 应当如何解释。
+
+\section{C++ 中计算的复指数矩}
+
+pp 代码中每个 jet 内部累积的是
+\begin{equation}
+  f(s,Q)
+  =
+  \left\langle
+  \sum_i
+  \left(
+    \frac{E_i}{E_{\rm jet}}
+  \right)^s
+  \right\rangle ,
+\end{equation}
+其中 \(s\) 是 C++ 网格中的复指数。
+代码中的网格范围为
+\begin{equation}
+  \operatorname{Re}(s)\in[-1,2],
+  \qquad
+  \operatorname{Im}(s)\in[0,4].
+\end{equation}
+
+论文和 Mathematica notebook 使用的变量是 \(\nu\)，二者关系为
+\begin{equation}
+  s=\nu-1,
+  \qquad
+  \nu=s+1.
+\end{equation}
+
+因此 pp notebook 中使用
+\begin{equation}
+  \nu_{\rm grid}=s_{\rm grid}+1.
+\end{equation}
+
+\section{复对数和 branch 修正}
+
+对固定的复指数网格点 \(s\)，取不同 \(Q\) 下的复数值
+\begin{equation}
+  \log f(s,Q).
+\end{equation}
+
+因为复对数具有多值性，
+\begin{equation}
+  \log z = \log |z| + i\arg z + 2\pi i k,
+  \qquad k\in\mathbb{Z},
+\end{equation}
+所以需要沿 \(Q\) 方向修正 imaginary part 的 branch。
+
+e\(^+\)e\(^-\) notebook 中的 \texttt{fixIm} 在相邻相位差超过
+\(\pi/2\) 时，对当前点加或减一次 \(2\pi\)。这个规则并不总能改善连续性。
+例如相位差 \(\delta\) 位于 \((\pi/2,\pi)\) 时，原始差值 \(|\delta|\)
+小于修正后的 \(|\delta-2\pi|\)，强制修正反而制造更大的跳变。此外，
+单次加减不能表示累计多圈的 branch winding。
+
+pp notebook 现在对每个固定复指数网格点沿 \(Q\) 方向使用累计最近 branch。
+记 principal phase 为 \(\theta_i\in(-\pi,\pi]\)，展开后的相位为
+\(\phi_i\)，则
+\begin{equation}
+  k_i=\operatorname{Round}\left(\frac{\phi_{i-1}-\theta_i}{2\pi}\right),
+  \qquad
+  \phi_i=\theta_i+2\pi k_i.
+\end{equation}
+这等价于把 principal phase 的相邻差值映射到 \([-\pi,\pi]\)，并累计
+所有 branch offset。初始点的整体 \(2\pi\) 平移只改变拟合截距，不改变斜率。
+
+\(\pi/2\) 现在仅作为质量报警阈值。如果展开后仍有
+\begin{equation}
+  |\phi_i-\phi_{i-1}|>\pi/2,
+\end{equation}
+该复指数点被标记为 phase ambiguous，并默认从曲面图中移除，而不是再次
+强制改变 branch。notebook 同时保存 branch turns、逐点 phase jump 和
+phase-ambiguous mask，便于后续检查。
+
+\section{线性拟合提取 \texorpdfstring{\(Q\)}{Q}-dependence 指数}
+
+对每一个固定网格点 \(\nu\)，拟合
+\begin{equation}
+  \log f(\nu,Q)
+  =
+  A(\nu)
+  +
+  c(\nu)\log Q .
+\end{equation}
+
+这里拟合出的斜率为
+\begin{equation}
+  c(\nu)
+  =
+  \frac{d\log f(\nu,Q)}{d\log Q}.
+\end{equation}
+
+如果按照文章中的记号
+\begin{equation}
+  f(\nu,Q)=A(\nu)Q^{-\gamma(\nu)},
+\end{equation}
+则
+\begin{equation}
+  c(\nu)=-\gamma(\nu).
+\end{equation}
+
+e\(^+\)e\(^-\) notebook 中对应的是
+\begin{equation}
+  \texttt{NonlinearModelFit}
+  \left[
+    \log f,
+    A+\gamma \log Q,
+    \{A,\gamma\},
+    Q
+  \right],
+\end{equation}
+然后取 \(\log Q\) 的系数。
+pp notebook 中使用等价的 least-squares 线性回归，直接得到同一个斜率
+\(c(\nu)\)。
+
+\section{从斜率得到
+\texorpdfstring{\(1-\Delta_L\)}{1-DeltaL}}
+
+e\(^+\)e\(^-\) notebook 中最后构造
+\begin{align}
+  \operatorname{Re}(1-\Delta_L)
+  &=
+  \operatorname{Re}(c)
+  +
+  \operatorname{Re}(s)
+  +
+  1,
+  \\
+  \operatorname{Im}(1-\Delta_L)
+  &=
+  \operatorname{Im}(c)
+  +
+  \operatorname{Im}(s).
+\end{align}
+
+由于
+\begin{equation}
+  \nu=s+1,
+\end{equation}
+这两个式子等价于一个复数公式
+\begin{equation}
+  1-\Delta_L
+  =
+  c(\nu)+\nu.
+\end{equation}
+
+pp notebook 中对应代码为
+\begin{equation}
+  \texttt{one\_minus\_delta\_l = slope + nu\_grid}.
+\end{equation}
+
+\section{pp 中
+\texorpdfstring{\(Q\)}{Q} 与能量分数的定义}
+
+\subsection{当前分析中同时存在三个尺度}
+
+e\(^+\)e\(^-\) 情形中的 \(Q\) 是事件的质心能量，并且每个事件满足总能量
+为 \(Q\)。pp 实现中则同时出现三个相关但不同的尺度。
+
+首先，事件生成使用
+\begin{equation}
+  Q-25~{\rm GeV}
+  <
+  \hat p_T
+  <
+  Q+25~{\rm GeV},
+\end{equation}
+其中 \(\hat p_T\) 是 Pythia 硬 \(2\to2\) 过程的 invariant transverse
+momentum，由
+\texttt{PhaseSpace:pTHatMin} 和
+\texttt{PhaseSpace:pTHatMax} 控制。它不是 shower 和 jet clustering
+之后的重建 jet \(p_T\)。
+
+其次，完成 ISR、FSR、MPI 和 hadronization 后，代码又对重建
+anti-\(k_T\) jet 施加
+\begin{equation}
+  Q-25~{\rm GeV}
+  <
+  p_{T,\rm jet}
+  <
+  Q+25~{\rm GeV}.
+\end{equation}
+
+最后，notebook 没有读取每个 bin 中实际的 jet \(p_T\)。
+
+它直接把文件名中的
+\(250,300,\ldots,1000~{\rm GeV}\)
+当作拟合横坐标。因此当前得到的量更准确地写成
+\begin{equation}
+  c_{\rm bin}(\nu)
+  =
+  \frac{
+    d\log\left\langle f(\nu)\right\rangle_{p_T\ {\rm bin}}
+  }{
+    d\log Q_{\rm bin\ center}
+  },
+\end{equation}
+它不自动等于固定 jet 尺度下的
+\(d\log f/d\log p_{T,\rm jet}\)。
+
+\subsection{固定宽度 bin 的平均效应}
+
+设一个 \(p_T\) bin 内的谱权重为 \(w(p_T)\)，真实矩为 \(f(p_T)\)，则实际
+保存的是条件平均
+\begin{equation}
+  F(Q)
+  =
+  \frac{
+    \displaystyle
+    \int_{Q-\Delta}^{Q+\Delta}
+    dp_T\,w(p_T)f(p_T)
+  }{
+    \displaystyle
+    \int_{Q-\Delta}^{Q+\Delta}
+    dp_T\,w(p_T)
+  },
+  \qquad
+  \Delta=25~{\rm GeV}.
+\end{equation}
+即使局部近似
+\begin{equation}
+  w(p_T)\propto p_T^{-n},
+  \qquad
+  f(p_T)\propto p_T^c,
+\end{equation}
+\(F(Q)\) 一般也不严格正比于 \(Q^c\)。这是因为 bin 内低 \(p_T\) 一侧
+具有更大权重，并且固定 \(50~{\rm GeV}\) 全宽在不同 Q 点对应不同的
+相对宽度：
+\begin{equation}
+  \frac{50}{250}=20\%,
+  \qquad
+  \frac{50}{1000}=5\%.
+\end{equation}
+
+一个与 \(\log Q\) 拟合直接对应的代表尺度是
+\begin{equation}
+  Q_{\rm eff}
+  =
+  \exp\left[
+    \left\langle
+      \log p_{T,\rm jet}
+    \right\rangle_{\rm bin}
+  \right].
+\end{equation}
+作为量级示例，如果 \(n=4\)--\(6\)，则在 \(250~{\rm GeV}\) bin 中
+\(Q_{\rm eff}\) 可比 bin center 低约 \(1.5\%\)--\(2.1\%\)，而在
+\(1000~{\rm GeV}\) bin 中只低约 \(0.1\%\)。这些数值只是幂律谱下的
+示意估计，不是从当前 ROOT 文件直接测得的结果。由于偏移随 Q 变化，它
+原则上可能影响 slope，而不只是改变拟合截距。
+
+\subsection{
+\texorpdfstring{\(E_i/E_{\rm jet}\)}{Ei/Ejet}
+与 transverse scale}
+
+当前复指数矩使用
+\begin{equation}
+  z_{E,i}
+  =
+  \frac{E_i}{E_{\rm jet}},
+\end{equation}
+而样本按照 \(p_{T,\rm jet}\) 分 bin。对近似无质量的 constituent，
+\begin{equation}
+  E_i=p_{T,i}\cosh\eta_i,
+\end{equation}
+因而在忽略 jet mass 等修正时，
+\begin{equation}
+  \frac{E_i}{E_{\rm jet}}
+  \sim
+  \frac{p_{T,i}}{p_{T,\rm jet}}
+  \frac{\cosh\eta_i}{\cosh\eta_{\rm jet}}.
+\end{equation}
+当 constituent 与 jet 轴存在有限 \(\Delta\eta\) 时，
+\(z_E\) 会带有 rapidity dependence；它也不是对 beam 方向纵向 boost
+不变的变量。若不同 Q bin 的 jet rapidity 分布因 PDF 和事件选择而变化，
+一部分 apparent Q dependence 可能来自样本 rapidity composition。
+
+这并不意味着应当无条件改成 \(p_{T,i}/p_{T,\rm jet}\)。理论公式可能对应
+能量分数、transverse-momentum fraction、jet-axis longitudinal
+fraction 或 light-cone fraction，例如
+\begin{equation}
+  z_{T,i}
+  =
+  \frac{p_{T,i}}{p_{T,\rm jet}},
+  \qquad
+  z_{\parallel,i}
+  =
+  \frac{
+    \boldsymbol{p}_i\cdot\boldsymbol{p}_{\rm jet}
+  }{
+    |\boldsymbol{p}_{\rm jet}|^2
+  }.
+\end{equation}
+最终选择必须与所使用的 factorization 或演化公式保持一致，而不是仅根据
+数值方便决定。
+
+\subsection{建议的验证和输出}
+
+在 C++ ROOT 输出中建议至少加入
+\begin{itemize}
+  \item jet \(p_T\)、energy 和 rapidity 的一维分布；
+  \item jet \(p_T\)--rapidity 二维分布；
+  \item \(\sum p_{T,\rm jet}\)、\(\sum\log p_{T,\rm jet}\) 和
+        \(\sum E_{\rm jet}\)，使 \texttt{hadd} 后仍可计算均值；
+  \item 必要时保存 \(\hat p_T\) 与重建 jet \(p_T\) 的响应分布。
+\end{itemize}
+
+随后应比较以下结果：
+\begin{itemize}
+  \item 使用 nominal bin center 与 \(Q_{\rm eff}\) 得到的 slope；
+  \item 使用固定绝对宽度与固定相对宽度 bin 得到的 slope；
+  \item 不同 jet rapidity 区间得到的 slope；
+  \item 理论指定的不同 \(z_i\) 定义得到的 slope。
+\end{itemize}
+如果这些变化小于 bootstrap 统计误差，可以把它们记录为较小的系统学；
+否则需要重新定义 Q 或重新生成相应的矩。
+
+\section{Quark/Gluon 标签与 shower scheme}
+
+\subsection{硬过程开关能够保证什么}
+
+当前代码为 Quark 和 Gluon 样本分别设置
+\begin{align}
+  \texttt{HardQCD:qq2qq} &= \texttt{on},
+  \\
+  \texttt{HardQCD:gg2gg} &= \texttt{on}.
+\end{align}
+根据 Pythia 的过程定义，它们分别选择主硬过程
+\begin{equation}
+  qq'\to qq',
+  \qquad
+  gg\to gg.
+\end{equation}
+所以当前文件名中的 Quark 和 Gluon 严格来说是 primary hard-process
+channel 标签，而不是对每个最终重建 jet 的 flavor 判定。
+
+\subsection{从硬 parton 到重建 jet}
+
+Pythia 中
+\texttt{PartonLevel:ISR}、
+\texttt{PartonLevel:FSR} 和
+\texttt{PartonLevel:MPI}
+默认都为 on。即使设置 \texttt{HadronLevel:all = off}，parton-level
+样本仍然包含 ISR、FSR、MPI、beam remnants 和相应的 color structure。
+hadron-level 样本还进一步包含 fragmentation、hadronization 和 decay。
+
+当前代码对所有 final particles 做 anti-\(k_T\) clustering，随后直接取
+两个 leading jets，并没有把它们与主硬过程 outgoing partons 做
+一对一 matching。因此不能从
+\texttt{HardQCD:qq2qq = on}
+直接推出每个入选 leading jet 都是无歧义的 quark jet。ISR 或额外硬
+辐射可能改变 leading-jet 排序，MPI 通常不会成为高 \(p_T\) leading jet，
+但它的软粒子仍可能进入 hard jet。
+
+这点对 \(\operatorname{Re}(s)<0\) 尤其重要，因为
+\begin{equation}
+  z_i^{\,\operatorname{Re}(s)}
+\end{equation}
+会放大很小的 \(z_i\)。因此少量 ISR、MPI 或 beam-remnant contamination
+也可能显著改变复指数矩。
+
+\subsection{当前 qq 与 gg 比较的物理含义}
+
+qq 和 gg 两套样本不只改变了 final hard-parton flavor，还同时改变
+\begin{itemize}
+  \item incoming PDF channel 和 partonic matrix element；
+  \item hard-process color factor 与 color connection；
+  \item ISR、rapidity 和 hard-event topology；
+  \item MPI、underlying event 和事件选择偏差。
+\end{itemize}
+因此当前结果最严格的解释是
+\begin{equation}
+  \text{qq-channel jets}
+  \quad\text{versus}\quad
+  \text{gg-channel jets},
+\end{equation}
+而不是只比较一个 universal quark jet function 与 gluon jet function。
+如果研究目标本来就是不同硬过程环境下的 pp jet，这个定义可以保留，
+但输出名称宜改为 \texttt{QQChannel} 和 \texttt{GGChannel}，避免
+把 process selection 误写成 jet-by-jet flavor tag。
+
+\subsection{构造 truth-matched quark/gluon jet}
+
+如果目标是研究 Pythia truth 层面的 quark/gluon jet，建议采用以下流程：
+\begin{enumerate}
+  \item 使用 \texttt{HardQCD:all = on}，或先用
+        \texttt{HardQCD:qg2qg = on} 构造控制样本；
+  \item 从 \texttt{pythia.process} 或 hard-process event record 中读取
+        outgoing hard partons；
+  \item 对 hard parton 与重建 jet 做一对一最小 \(\Delta R\) matching；
+  \item 要求 \(\Delta R<R_{\rm match}\)，并检查
+        \(p_{T,\rm jet}/p_{T,\rm parton}\)；
+  \item 保存 matched parton ID、process code、\(\Delta R\)、
+        \(p_T\) ratio 和 matching-failure flag；
+  \item 对多重匹配、未匹配和疑似 MPI jet 单独分类，不直接混入结果。
+\end{enumerate}
+
+\(qg\to qg\) 是有用的控制样本，因为同一事件同时给出一个 hard quark
+和一个 hard gluon，可以减少完全独立 qq 与 gg 样本在 PDF、underlying
+event 和 event topology 上的差异。即便如此，MC truth quark/gluon jet
+仍依赖 matching 和 flavor-definition scheme，文档中必须明确采用的定义。
+
+\subsection{\texorpdfstring{e\(^+\)e\(^-\)}{e+e-}
+与 pp 的 CMW scheme}
+
+e\(^+\)e\(^-\) 代码显式使用
+\begin{align}
+  \texttt{TimeShower:alphaSvalue} &= 0.118,
+  \\
+  \texttt{TimeShower:alphaSorder} &= 2,
+  \\
+  \texttt{TimeShower:alphaSuseCMW} &= \texttt{on}.
+\end{align}
+pp 代码则设置
+\begin{align}
+  \texttt{TimeShower:alphaSvalue} &=
+  \texttt{SpaceShower:alphaSvalue}=0.118,
+  \\
+  \texttt{TimeShower:alphaSorder} &=
+  \texttt{SpaceShower:alphaSorder}=2,
+\end{align}
+但没有开启
+\texttt{TimeShower:alphaSuseCMW}
+或
+\texttt{SpaceShower:alphaSuseCMW}。
+这两个开关在 Pythia 中默认均为 off。因此当前 e\(^+\)e\(^-\) 与 pp
+的 final-state shower coupling scheme 并不相同。
+
+\texttt{alphaSorder = 2} 与 CMW scheme 是两个不同选择：
+前者控制 running coupling 的 beta-function 阶数，后者对 soft-gluon
+emission 使用的有效 coupling 做 CMW rescaling。Pythia 的说明指出，
+开启 CMW 会把 shower 中使用的 \(\Lambda_{\rm QCD}\) 提高约 1.6 倍。
+这种差别会直接影响随 Q 演化的 radiation pattern 和拟合 slope。
+
+\subsection{当前设置与 Monash tune 的关系}
+
+\texttt{Tune:pp = 14} 对应 Monash 2013 pp tune，并会载入
+\texttt{Tune:ee = 7} 对应的 Monash e\(^+\)e\(^-\) 参数。Monash 默认
+shower 设置包括
+\begin{align}
+  \alpha_s^{\rm FSR}(M_Z)
+  &=
+  \alpha_s^{\rm ISR}(M_Z)
+  =
+  0.1365,
+  \\
+  \texttt{TimeShower:alphaSorder}
+  &=
+  \texttt{SpaceShower:alphaSorder}
+  =
+  1,
+  \\
+  \texttt{TimeShower:alphaSuseCMW}
+  &=
+  \texttt{SpaceShower:alphaSuseCMW}
+  =
+  \texttt{off}.
+\end{align}
+
+当前 pp 代码载入 Monash 后，又把 hard process、FSR、ISR 和 MPI 的
+\(\alpha_s(M_Z)\) 改为 0.118，并把 running order 改为 2，同时保留
+其他 tune 参数和另外一组手动 MPI 参数。除非这些覆盖值属于一套经过完整
+重新调参的 tune，否则当前设置应视为 hybrid configuration，而不是
+标准 Monash tune。不能只增加
+\texttt{TimeShower:alphaSuseCMW = on}
+就宣称与 e\(^+\)e\(^-\) 对齐，因为 Pythia 明确提醒 CMW-on tune 通常
+需要相应调整输入 \(\alpha_s(M_Z)\)。
+
+\subsection{建议建立的两套基准}
+
+为了区分理论 scheme 与 tune dependence，建议至少保留两套明确配置：
+\begin{itemize}
+  \item \textbf{theory-matched baseline:}
+    显式使用 \(\alpha_s(M_Z)=0.118\)、二阶 running 和
+    \texttt{TimeShower:}\allowbreak
+    \texttt{alphaSuseCMW = on}，并把 ISR 和 MPI 的开关及 scheme
+    作为独立系统学；
+  \item \textbf{tune-consistent baseline:}
+    完整采用 Monash 参数，不单独覆盖 shower 和 MPI coupling。
+\end{itemize}
+
+在这两个 baseline 上进一步比较
+\begin{equation}
+  \text{CMW on/off},\quad
+  \text{MPI on/off},\quad
+  \text{ISR on/off},\quad
+  \text{matched/unmatched flavor},
+\end{equation}
+并比较 qq/gg channel 与 truth-matched \(qg\) 控制样本。只有在这些
+变化小于统计与其他系统误差时，才适合把主要差异解释为 quark/gluon
+演化本身。
+
+\section{和
+\texorpdfstring{e\(^+\)e\(^-\)}{e+e-}
+notebook 的逐项对应}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+步骤 & e\(^+\)e\(^-\) notebook & pp notebook \\
+\midrule
+读入复数矩阵
+& \texttt{Import[... .dat]}
+& ROOT \texttt{TH2D}: real/imag \\
+归一化
+& 除以 event count
+& 除以 accepted jets \\
+复对数
+& \texttt{Log[ff\$q[Q][[i,j]]]}
+& \texttt{log(abs)+i*unwrapped phase} \\
+branch 修正
+& \texttt{fixIm}, \(\pi/2\) 单次修正
+& 累计最近 \(2\pi\) branch \\
+拟合形式
+& \(A+\gamma\log Q\)
+& \(A+c\log Q\) \\
+提取斜率
+& \(\operatorname{Coefficient}[\cdot,\log Q]\)
+& least-squares slope \\
+变量变换
+& \(\nu=s+1\)
+& \(\nu=s+1\) \\
+最终量
+& \(1-\Delta_L=c+\nu\)
+& \(1-\Delta_L=\texttt{slope}+\nu\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{一句话总结}
+
+整个方法是
+\begin{equation}
+  f(s,Q)
+  \longrightarrow
+  \log|f|+i\,\operatorname{unwrap}_{Q}\arg f
+  \longrightarrow
+  \log f = A+c\log Q
+  \longrightarrow
+  1-\Delta_L=c+\nu,
+  \qquad
+  \nu=s+1.
+\end{equation}
+对于 pp 结果，还必须同时报告 Q 与 \(z_i\) 的定义、hard-process channel
+或 truth-matching 方案，以及使用的 ISR、FSR、MPI 和 CMW configuration。
+这些信息决定提取出的 \(c(\nu)\) 是 channel-dependent phenomenological
+slope，还是可以与指定理论 scheme 下的 quark/gluon evolution 进行比较。
+
+\end{document}

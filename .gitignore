@@ -6,3 +6,8 @@ one_point_function_out*.txt
 *.so
 *.d
 *_ACLiC_*
+*.root
+*.log
+log/
+*.pdf
+*.npz
