@@ -10,4 +10,16 @@ one_point_function_out*.txt
 *.log
 log/
 *.pdf
+!/pdf/*.pdf
 *.npz
+/output/
+/rootfile/
+__pycache__/
+*.pyc
+/src/CMS_*/E1C_Gen
+/src/CMS_*/E1C_Reco
+/src/CMS_*/Merge_E1C_Gen
+/src/CMS_*/Merge_E1C_Reco
+/src/draw/Draw_Complex_Gen
+/src/draw/Draw_E1C_P1C
+/src/draw/Draw_E1C_P1C_Reco

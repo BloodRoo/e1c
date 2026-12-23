@@ -1,0 +1,24 @@
+# 这份模板由 E1C_Reco.sh 自动使用。样本目录和程序路径都在 .sh 中设置。
+# jobs.txt 每行有两列，Condor 把第 1 列填入 $(sample)，第 2 列填入 $(chunk)。
+universe = vanilla
+
+# C++ 参数依次为输入目录、输出名、起始编号、结束编号。
+# 例如一行是 QCD 12，实际运行的命令就是 ./E1C_Reco 样本目录/QCD QCD 12 12。
+arguments = $(baseDirectory)/$(sample) $(sample) $(chunk) $(chunk)
+
+# 计算节点直接访问共享目录，沿用编译时的环境。
+getenv = ROOTSYS, PATH, LD_LIBRARY_PATH
+should_transfer_files = NO
+transfer_executable = False
+request_cpus = 1
+request_memory = 1024MB
++JobFlavour = "tomorrow"
+
+# 程序异常退出时保留任务。进度看 .out，错误看 .err。
+on_exit_hold = (ExitBySignal == True) || (ExitCode != 0)
+log = log/events.log
+output = log/$(sample)_chunk_$(chunk).out
+error = log/$(sample)_chunk_$(chunk).err
+
+# 每读一行就创建一个任务。
+queue sample,chunk from jobs.txt

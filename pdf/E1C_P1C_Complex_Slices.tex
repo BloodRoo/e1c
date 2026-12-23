@@ -1,0 +1,176 @@
+% 编译两次：xelatex E1C_P1C_Complex_Slices.tex
+% 数据：output/CMS_Complex_Gen_20261223_134648/rootfile/Gen_Complex_QCD_*.root
+% E1C/all 的 Re_F 和 Im_F，前两轴都取第 13 箱。线性拟合使用未舍入的数据。
+\RequirePackage{fix-cm}
+\documentclass[11pt]{article}
+\usepackage[paperwidth=185mm,paperheight=255mm,left=18mm,right=18mm,top=17mm,bottom=20mm,footskip=10mm]{geometry}
+\usepackage{amsmath,amssymb,fontspec,xeCJK,xcolor,fancyhdr,pgfplots,booktabs}
+\pgfplotsset{compat=1.17}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={E1C 与 P1C 的拟合图怎么看？},pdfdisplaydoctitle=true}
+\setmainfont{TeX Gyre Pagella}
+\setCJKmainfont{FandolSong-Regular.otf}[Script={},BoldFont=FandolHei-Bold.otf]
+\setCJKsansfont{FandolHei-Regular.otf}[Script={},BoldFont=FandolHei-Bold.otf]
+\definecolor{ink}{HTML}{172D40}
+\definecolor{dim}{HTML}{536B7C}
+\definecolor{cr}{HTML}{006F70}
+\definecolor{ci}{HTML}{A04519}
+\definecolor{line}{HTML}{D3E1E5}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\color{dim}\small E1C 与 P1C \enspace / \enspace 复数幂律拟合}
+\fancyfoot[R]{\color{dim}\small \thepage\enspace / \enspace 2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\titleline}[1]{{\sffamily\bfseries\fontsize{19}{25}\selectfont #1\par}\vspace{5pt}}
+\newcommand{\ask}[1]{\par\vspace{11pt}{\sffamily\bfseries\fontsize{14}{19}\selectfont #1\par}\nobreak}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\GeV}{\,\mathrm{GeV}}
+\newcommand{\CR}{\textcolor{cr}{C_R}}
+\newcommand{\CI}{\textcolor{ci}{C_I}}
+\newcommand{\nuval}{0.60+0.60\ii}
+\newcommand{\pair}[2]{\par\noindent\begin{minipage}[t]{.49\linewidth}\centering #1\end{minipage}\hfill
+\begin{minipage}[t]{.49\linewidth}\centering #2\end{minipage}\par}
+\begin{document}
+\color{ink}\fontsize{12}{19.5}\selectfont
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\setlength{\jot}{5pt}
+\raggedbottom
+
+\pdfbookmark[0]{拟合图的横坐标是什么？}{axis}
+\titleline{拟合图的横坐标 \(x\) 是什么？}
+\(Q\) 是喷注 \(p_T\) 箱的中心。用 \(Q\) 除以 \(1\GeV\) 消去单位，再取自然对数，就得到 \(x\)。
+\[
+ \boxed{\displaystyle x=\ln\frac{Q}{Q_0}}\qquad Q_0=1\GeV .
+\]
+比如第一个箱的中心是 \(250\GeV\)，所以 \(x=\ln 250\simeq 5.521\)。
+\vspace{4pt}
+
+{\renewcommand{\arraystretch}{1.18}\color{ink}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+\(Q\)（GeV） & 250 & 300 & 350 & 500 & 750 & 1000\\
+\midrule
+\(x\) & 5.521 & 5.704 & 5.858 & 6.215 & 6.620 & 6.908\\
+\bottomrule
+\end{tabular*}\par}\vspace{3pt}
+{\small\color{dim}拟合时 \(\nu\) 固定，\(Q\) 从 250 到 \(1000\GeV\)，每隔 \(50\GeV\) 取一个点。上表列出 16 个点中的 6 个。}
+
+\ask{为什么要取自然对数？}
+为了把幂律变成直线。把每个箱里各喷注的 E1C 或 P1C 加权平均，得到复数 \(F\)。固定 \(\nu\)，假设 \(F\) 近似服从幂律，\(A\) 是复常数，\(\CR+\ii\CI\) 是复指数。
+\[
+ F \simeq A\left(\frac{Q}{Q_0}\right)^{\CR+\ii\CI}.
+\]
+两边取复对数，代入刚才定义的 \(x\)。
+\[
+ \begin{aligned}
+ \log F&\simeq\log A+(\CR+\ii\CI)\ln\frac{Q}{Q_0}\\
+       &=\log A+(\CR+\ii\CI)\,x .
+ \end{aligned}
+\]
+
+\ask{怎么从这条式子里读出两个斜率？}
+把 \(F\) 的相位沿 \(Q\) 展开，记作 \(\phi\)。记常数 \(A\) 的相位为 \(\phi_0\)。
+\[
+ \log F=\ln|F|+\ii\phi,\qquad
+ \log A=\ln|A|+\ii\phi_0 .
+\]
+代回去，把实部和虚部各自放在一起。
+\[
+ \ln|F|+\ii\phi \simeq
+ \textcolor{cr}{(\ln|A|+C_R x)}+\ii\,\textcolor{ci}{(\phi_0+C_I x)} .
+\]
+\[
+ \begin{aligned}
+ \textcolor{cr}{\text{左图}}\qquad \ln|F|&\simeq\ln|A|+\CR\, x,\\
+ \textcolor{ci}{\text{右图}}\qquad \phi&\simeq\phi_0+\CI\, x .
+ \end{aligned}
+\]
+看 \(x\) 前面的系数，左图的斜率就是 \(\CR\)，右图的斜率就是 \(\CI\)。
+
+\newpage
+\pdfbookmark[0]{用 16 个点算出两个斜率}{example}
+\titleline{拿你的 E1C 数据算一遍}
+选 Gen 的全部喷注，粒子 \(p_T\) 下限取 \(1\GeV\)。这次固定 \(\nu=\nuval\)，考察 \(F\) 怎样随喷注的 \(p_T\) 变化。
+
+\ask{第一个箱在两张图上分别画在哪里？}
+\(Q=250\GeV\) 时，\(x\simeq 5.521\)。这个箱的复数平均值为
+\[
+ F\simeq -79.49548-55.81415\ii .
+\]
+\[
+ \begin{aligned}
+ \textcolor{cr}{\text{左图}}\quad \ln|F|&\simeq\ln 97.13264\simeq 4.576
+   &&\longrightarrow\quad\textcolor{cr}{(5.521,\ 4.576)},\\
+ \textcolor{ci}{\text{右图}}\quad\phi&=\arg F\simeq-2.529
+   &&\longrightarrow\quad\textcolor{ci}{(5.521,-2.529)}.
+ \end{aligned}
+\]
+
+\ask{把 16 个箱都画上去，斜率是多少？}
+两图共用横坐标 \(x\)。实心点是第一个箱，直线由全部 16 个点等权拟合。
+\vspace{3pt}
+
+% 数据列为 x、ln|F|、沿 Q 展开后的相位。直线拟合使用原始数值。
+\pgfplotstableread{
+x u angle
+5.521461 4.576077 -2.529456
+5.703782 4.691284 -2.620313
+5.857933 4.785831 -2.696723
+5.991465 4.863983 -2.763100
+6.109248 4.930382 -2.820523
+6.214608 4.991007 -2.873097
+6.309918 5.041699 -2.919338
+6.396930 5.089666 -2.962802
+6.476972 5.132896 -3.001804
+6.551080 5.172985 -3.038352
+6.620073 5.205237 -3.071788
+6.684612 5.239486 -3.104147
+6.745236 5.270628 -3.133684
+6.802395 5.299202 -3.161606
+6.856462 5.322311 -3.187941
+6.907755 5.347831 -3.213285
+}\measurements
+
+\pgfplotsset{fit/.style={width=72mm,height=45mm,xmin=5.46,xmax=6.97,
+  xtick={5.5,6,6.5,6.9},tick label style={font=\small,text=dim},
+  tick align=outside,axis lines*=left,axis line style={draw=dim},
+  major tick length=2pt,grid=major,grid style={draw=line,line width=.32pt},
+  xlabel={\(x=\ln(Q/Q_0)\)},xlabel style={font=\small,at={(axis description cs:.5,-.18)},anchor=north},
+  title style={font=\normalsize,at={(axis description cs:0,1.07)},anchor=south west,inner sep=0pt}}}
+\pair{%
+\begin{tikzpicture}
+ \begin{axis}[fit,ymin=4.50,ymax=5.42,ytick={4.6,4.8,5,5.2,5.4},title={\color{cr}\(\ln|F|\)}]
+ \addplot[cr,thick,domain=5.51:6.92,samples=2] {1.549934298+0.551956720*x};
+ \addplot[only marks,mark=*,mark size=1.75pt,mark options={fill=white,draw=cr,line width=.85pt}] table[x=x,y=u]{\measurements};
+ \addplot[only marks,mark=*,mark size=2.6pt,cr,restrict x to domain=5.52:5.53] table[x=x,y=u]{\measurements};
+ \end{axis}
+\end{tikzpicture}\par
+\(\displaystyle \ln|F|\simeq1.54993+\textcolor{cr}{0.55196}\,x\)\par
+\(\displaystyle \color{cr} C_R\simeq0.55196\)
+}{%
+\begin{tikzpicture}
+ \begin{axis}[fit,ymin=-3.28,ymax=-2.47,ytick={-3.2,-3,-2.8,-2.6},title={\color{ci}\(\phi\ (\mathrm{rad})\)}]
+ \addplot[ci,thick,domain=5.51:6.92,samples=2] {0.190081333-0.492769474*x};
+ \addplot[only marks,mark=*,mark size=1.75pt,mark options={fill=white,draw=ci,line width=.85pt}] table[x=x,y=angle]{\measurements};
+ \addplot[only marks,mark=*,mark size=2.6pt,ci,restrict x to domain=5.52:5.53] table[x=x,y=angle]{\measurements};
+ \end{axis}
+\end{tikzpicture}\par
+\(\displaystyle \phi\simeq0.19008-\textcolor{ci}{0.49277}\,x\)\par
+\(\displaystyle \color{ci} C_I\simeq-0.49277\)
+}
+
+\ask{切片图上的数值从哪儿来？}
+把两条直线的斜率合成复指数，再加回输入的 \(\nu\)。
+\[
+ \begin{aligned}
+ 1-\Delta_L&=\nu+\CR+\ii\CI\\
+ &\simeq(0.60+\textcolor{cr}{0.55196})+\ii(0.60-\textcolor{ci}{0.49277})\\
+ &=\textcolor{cr}{1.15196}+\textcolor{ci}{0.10723}\ii .
+ \end{aligned}
+\]
+回到固定实部的切片图，横坐标是 \(\operatorname{Im}\nu\)。找到图例 \(0.60\) 的线，在横坐标 \(0.60\) 处，左图读到 \(\textcolor{cr}{1.15196}\)，右图读到 \(\textcolor{ci}{0.10723}\)。
+\end{document}

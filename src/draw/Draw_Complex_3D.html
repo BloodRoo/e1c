@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1 − ΔL · Complex ν</title>
+<style>
+  :root {color-scheme:light dark}
+  body {max-width:1500px; margin:0 auto; padding:3%; font:16px system-ui,sans-serif}
+  h2,h3 {margin:0; font-weight:550}
+  header {border-bottom:1px solid color-mix(in srgb,CanvasText 20%,Canvas)}
+</style>
+</head>
+<body>
+<script>PLOTLY_LIBRARY</script>
+<div id="jet-surfaces">
+  <style>
+    #jet-surfaces {color:var(--foreground,CanvasText);font-family:system-ui,sans-serif}
+    #jet-surfaces header {display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;padding:6px 0 18px}
+    #jet-surfaces .scope {font-size:.9em;margin-inline-start:auto}
+    #jet-surfaces .pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));gap:14px}
+    #jet-surfaces section {min-width:0;padding-top:12px}
+    #jet-surfaces h3 {text-align:center}
+    #jet-surfaces .chart {width:100%;aspect-ratio:1.08;min-height:345px}
+  </style>
+  <header><h2></h2><span class="scope"></span></header>
+  <div class="pair">
+    <section><h3>Re(1 − Δ<sub>L</sub>)</h3><div class="chart" aria-label="轨迹实部随复数 ν 变化的曲面"></div></section>
+    <section><h3>Im(1 − Δ<sub>L</sub>)</h3><div class="chart" aria-label="轨迹虚部随复数 ν 变化的曲面"></div></section>
+  </div>
+  <script type="application/json" class="measurements">SURFACE_DATA</script>
+</div>
+<script>
+(async () => {
+  const root = document.getElementById('jet-surfaces');
+  const data = JSON.parse(root.querySelector('.measurements').textContent);
+  root.querySelector('h2').textContent = data.title;
+  root.querySelector('.scope').textContent = data.subtitle;
+  const plots = Array.from(root.querySelectorAll('.chart'));
+  const ink = getComputedStyle(root).color;
+  const grid = ink.replace('rgb(', 'rgba(').replace(')', ',0.16)');
+  const axis = (title,range,dtick) => ({
+    title:{text:title,font:{size:15}},range,dtick,showbackground:false,
+    gridcolor:grid,zerolinecolor:grid,showline:true,linecolor:grid,
+    tickfont:{size:11},tickformat:'.1~f',showspikes:false
+  });
+  const camera = {eye:{x:-1.35,y:-1.26,z:1.08},projection:{type:'orthographic'}};
+  const labels = ['Re(1 − Δ<sub>L</sub>)', 'Im(1 − Δ<sub>L</sub>)'];
+  await Promise.all(plots.map((plot,k) => {
+    const z = data.z[k], heights = z.flat();
+    const lo = Math.min(...heights), hi = Math.max(...heights);
+    const step = hi - lo > 5 ? 1 : 0.5;
+    const compact = plot.clientWidth < 460;
+    // Plotly.js 2.35 的 surface 用 z[y][x] 绘图，却用 customdata[x][y] 查询悬停值。
+    const other = data.x.map((_,i) => data.z[1-k].map(row => row[i]));
+    const surface = {
+      type:'surface',x:data.x,y:data.y,z,customdata:other,
+      cmin:lo,cmax:hi,colorscale:'Viridis',connectgaps:false,
+      lighting:{ambient:0.88,diffuse:0.38,specular:0.03,roughness:0.9},
+      colorbar:{orientation:'h',y:0,yanchor:'bottom',x:0.5,len:0.76,
+                thickness:10,outlinewidth:0,tickfont:{size:11},nticks:7},
+      contours:{z:{show:true,usecolormap:true,project:{z:true},width:1,
+                   start:Math.ceil(lo/step)*step,end:hi,size:step}},
+      hovertemplate:'Re(ν) = %{x:.2f}　Im(ν) = %{y:.2f}<br>'+
+        labels[k]+' = %{z:.5f}<br>'+labels[1-k]+' = %{customdata:.5f}<extra></extra>'
+    };
+    const scene = {
+      domain:{y:[0.09,1]},dragmode:'orbit',camera,
+      aspectmode:'manual',aspectratio:{x:1,y:1.33,z:0.89},
+      xaxis:axis('Re(ν)',[0,3],compact ? 1 : 0.5),yaxis:axis('Im(ν)',[0,4],compact ? 1 : 0.5),
+      zaxis:{...axis('',[lo-0.1*(hi-lo),hi+0.03*(hi-lo)],1),tickmode:'array',
+             tickvals:Array.from({length:Math.floor(hi)-Math.ceil(lo)+1},(_,i)=>Math.ceil(lo)+i)}
+    };
+    return Plotly.newPlot(plot,[surface],{
+      scene,font:{color:ink,family:'system-ui, sans-serif'},paper_bgcolor:'rgba(0,0,0,0)',
+      margin:{l:0,r:0,t:0,b:0},hoverlabel:{namelength:0},autosize:true
+    },{responsive:true,displaylogo:false,scrollZoom:true,displayModeBar:'hover',
+       modeBarButtonsToRemove:['pan3d','tableRotation','hoverClosest3d','resetCameraLastSave3d']});
+  }));
+  // 从任一面板旋转或缩放，另一个面板跟随同一视角。
+  let syncing = false;
+  plots.forEach((plot,k) => plot.on('plotly_relayout',async changes => {
+    if (syncing || !changes['scene.camera']) return;
+    syncing = true;
+    try { await Plotly.relayout(plots[1-k],{'scene.camera':changes['scene.camera']}); }
+    finally { syncing = false; }
+  }));
+})();
+</script>
+</body>
+</html>
