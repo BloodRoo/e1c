@@ -25,8 +25,8 @@
   </style>
   <header><h2></h2><span class="scope"></span></header>
   <div class="pair">
-    <section><h3>Re(1 − Δ<sub>L</sub>)</h3><div class="chart" aria-label="轨迹实部随复数 ν 变化的曲面"></div></section>
-    <section><h3>Im(1 − Δ<sub>L</sub>)</h3><div class="chart" aria-label="轨迹虚部随复数 ν 变化的曲面"></div></section>
+    <section><h3></h3><div class="chart"></div></section>
+    <section><h3></h3><div class="chart"></div></section>
   </div>
   <script type="application/json" class="measurements">SURFACE_DATA</script>
 </div>
@@ -44,25 +44,40 @@
     gridcolor:grid,zerolinecolor:grid,showline:true,linecolor:grid,
     tickfont:{size:11},tickformat:'.1~f',showspikes:false
   });
-  const camera = {eye:{x:-1.35,y:-1.26,z:1.08},projection:{type:'orthographic'}};
-  const labels = ['Re(1 − Δ<sub>L</sub>)', 'Im(1 − Δ<sub>L</sub>)'];
+  const camera = {eye:{x:-1.3,y:-1.3,z:1.3*Math.sqrt(2/3)},projection:{type:'orthographic'}};
+  const labels = data.parts.map(part => part+'(1 − Δ<sub>L</sub>)');
   await Promise.all(plots.map((plot,k) => {
-    const z = data.z[k], heights = z.flat();
+    plot.previousElementSibling.innerHTML = labels[k];
+    const part = data.parts[k] === 'Im' ? '虚部' : '实部';
+    plot.setAttribute('aria-label', '轨迹'+part+'随复数 ν 变化的曲面');
+    const mesh = data.meshes?.[k];
+    const z = mesh ? mesh.z : data.z[k], heights = z.flat();
+    if (!heights.length) {
+      plot.textContent = '此分量没有四角均通过筛选的面片';
+      return;
+    }
     const lo = Math.min(...heights), hi = Math.max(...heights);
     const step = hi - lo > 5 ? 1 : 0.5;
     const compact = plot.clientWidth < 460;
-    // Plotly.js 2.35 的 surface 用 z[y][x] 绘图，却用 customdata[x][y] 查询悬停值。
-    const other = data.x.map((_,i) => data.z[1-k].map(row => row[i]));
+    // 两个分量各自构造面片，悬停值按同一格子的坐标配对。
+    const geometry = mesh ? {
+      type:'mesh3d',i:mesh.faces[0],j:mesh.faces[1],k:mesh.faces[2],
+      intensity:z,customdata:mesh.other
+    } : {
+      // Plotly.js 2.35 的 surface 用 z[y][x] 绘图，却用 customdata[x][y] 查询悬停值。
+      type:'surface',connectgaps:false,customdata:data.x.map((_,i) => data.z[1-k].map(row => row[i])),
+      contours:{z:{show:true,usecolormap:true,project:{z:true},width:1,
+                   start:Math.ceil(lo/step)*step,end:hi,size:step}}
+    };
     const surface = {
-      type:'surface',x:data.x,y:data.y,z,customdata:other,
-      cmin:lo,cmax:hi,colorscale:'Viridis',connectgaps:false,
+      ...geometry,x:(mesh || data).x,y:(mesh || data).y,z,
+      cmin:lo,cmax:hi,colorscale:'Viridis',showscale:true,
       lighting:{ambient:0.88,diffuse:0.38,specular:0.03,roughness:0.9},
       colorbar:{orientation:'h',y:0,yanchor:'bottom',x:0.5,len:0.76,
                 thickness:10,outlinewidth:0,tickfont:{size:11},nticks:7},
-      contours:{z:{show:true,usecolormap:true,project:{z:true},width:1,
-                   start:Math.ceil(lo/step)*step,end:hi,size:step}},
       hovertemplate:'Re(ν) = %{x:.2f}　Im(ν) = %{y:.2f}<br>'+
-        labels[k]+' = %{z:.5f}<br>'+labels[1-k]+' = %{customdata:.5f}<extra></extra>'
+        labels[k]+' = %{z:.5f}<br>'+labels[1-k]+' = '+
+        (mesh ? '%{customdata}' : '%{customdata:.5f}')+'<extra></extra>'
     };
     const scene = {
       domain:{y:[0.09,1]},dragmode:'orbit',camera,
@@ -79,6 +94,7 @@
   }));
   // 从任一面板旋转或缩放，另一个面板跟随同一视角。
   let syncing = false;
+  if (!plots.every(plot => plot.on)) return;
   plots.forEach((plot,k) => plot.on('plotly_relayout',async changes => {
     if (syncing || !changes['scene.camera']) return;
     syncing = true;

@@ -94,26 +94,64 @@ g++ -O2 src/CMS_Complex/Merge_E1C_Gen.cpp -o "$run/Merge_E1C_Gen" $(root-config 
 
 ### 输出文件怎么看
 
-默认网格覆盖 $0\leq\mathrm{Re}(\nu)\leq3$ 和 $0\leq\mathrm{Im}(\nu)\leq4$，步长均为 0.05，共 $61\times81=4941$ 点。主 PDF 和三维图册按 `all`、`q`、`g` 排列，每类先 E1C、再 P1C。
+每次 Merge 默认生成 **6 份分布 PDF 和两套逐点拟合图**。完整切片在主 PDF 中，普通和严格筛选的切片各一份，三种选择各有一份三维图。默认网格覆盖 $0\leq\mathrm{Re}(\nu)\leq3$ 和 $0\leq\mathrm{Im}(\nu)\leq4$，步长均为 0.05，共 $61\times81=4941$ 点。分布图按 `all`、`q`、`g` 排列，每类先 E1C、再 P1C。
 
 | 文件 | 内容 |
 |---|---|
 | `rootfile/merged_*.root` | 分块合并后的喷注计数、权重和及加权和 |
 | `rootfile/{Gen,Reco}_Complex_*.root` | 每个观测量和类别下的 `Re_F`、`Im_F`、`Re_trajectory`、`Im_trajectory`、`max_phase_jump` 等，另存 `other` 类别 |
 | 主 PDF | 共 18 页。每组依次画二维图、固定实部、固定虚部。两种切片固定值均为 0、0.2、…、3.0，同值同色 |
-| `*_Fits/` | 默认 9 份 PDF，每个 $\nu$ 一页。若只需轨迹图，把 Merge 的 `drawFits` 改成 `false` 后重新编译 |
-| `*_3D.pdf` | 6 页完整曲面，左侧为 $1-\Delta_L$ 的实部，右侧为虚部 |
-| `*_3D_masked.pdf` | 6 页带 U 形缺口的曲面，显示范围和筛选规则见 [Draw_Complex_3D.h](src/CMS_Complex/Draw_Complex_3D.h) |
+| `*_Fits/` | 固定虚部，逐页增加实部。9 份 PDF，每份 9 个虚部值，每个值 61 页 |
+| `*_Fits_Re/` | 固定实部，逐页增加虚部。9 份 PDF，每份至多 7 个实部值，每个值 81 页 |
+| `*_3D.pdf` | 6 页完整曲面，每页一组观测量和喷注类别 |
+| `*_3D_quality.pdf`、`*_Slices_quality.pdf` | 各 6 页，使用普通直线筛选。切片左列固定虚部，右列固定实部，上下两行分别画轨迹的实部和虚部 |
+| `*_3D_strict.pdf`、`*_Slices_strict.pdf` | 各 6 页，普通筛选后再检查滑窗和逐箱删除时的斜率稳定性，布局和普通版相同 |
 
-相邻有效 $p_T$ 箱之间的展开相位差绝对值超过 $\pi/2$ 时，切片用空心圈标记。带缺口版本另按 [Pythia pp 笔记本](one-point-measurement/complex_exponent/Pythia_pp/analyze_q_dependence_pp.ipynb) 的几何区域和相位阈值隐藏面片。这个筛选只影响该版三维图，拟合结果、二维图和完整曲面均保留。
+两套逐点拟合图共用全区间拟合和稳定性检查结果，每套 4941 页。比如 $\nu=1.40+1.65i$ 在固定虚部的第 4 册第 395 页，也在固定实部的第 5 册第 34 页。只需轨迹图时，可把 [Merge_E1C.h](src/CMS_Complex/Merge_E1C.h) 的 `drawFits` 改成 `false` 后重新编译，质量筛选仍会运行。
+
+**复核被舍弃的结果**时，先看 PDF 书签或页眉。每页有 `all`、`q`、`g` 三行，每行含 E1C 和 P1C，实部、虚部各有 6 条线。红色 `CUT` 和棕色 `STRICT` 分别给出普通版和严格版在两个分量上各自的剔除数。例如 `CUT Re 4/6 Im 0/6` 表示实部剔除 4 条，虚部全部保留。图中红色 `CUT` 表示该直线两种筛选均未通过，棕色 `S-CUT` 表示只在严格版被剔除。每页保留原始散点、拟合线、斜率、$R^2$ 和 RMSE。
+
+每个拟合目录里的 `rejected_pages.csv` 和 `rejected_pages_strict.csv` 分别列出普通和严格筛选有舍弃结果的页，`page` 从各册第 1 页开始。`rejected_re` 和 `rejected_im` 分别统计实部、虚部的剔除数，原列 `rejected_count` 统计至少一个分量未通过的组数。六组结果分别标为 `keep`（均保留）、`logabs`（仅剔除实部）、`phase`（仅剔除虚部）、`both`（两者均剔除）或 `too_few_bins`（有效箱不足）。
+
+三种三维图使用同一视角。左图画 $\mathrm{Im}(1-\Delta_L)$，右图画 $\mathrm{Re}(1-\Delta_L)$。每张图的底面左轴是 $\mathrm{Im}(\nu)$，右轴是 $\mathrm{Re}(\nu)$。
+
+相邻有效 $p_T$ 箱之间的展开相位差绝对值超过 $\pi/2$ 时，主 PDF 的切片用空心圈标记。若还需要旧版 U 形区域和相位阈值筛选的 `*_3D_masked.pdf`，将 [Draw_Complex_Slices.h](src/CMS_Complex/Draw_Complex_Slices.h) 中的 `drawRegionMask` 改为 `true` 后重新编译。
+
+### 按直线拟合质量和斜率稳定性筛选
+
+普通版和严格版均在整个网格上逐点判断，各观测量、喷注类别独立筛选。对同一个 $\nu$，分别检验 $\ln|F|$ 和展开相位 $\phi$ 随 $\ln Q$ 的直线拟合。**实部和虚部独立筛选**。$\ln|F|$ 的拟合只影响实部，$\phi$ 的拟合只影响虚部。两种切片和三维图均按分量保留或断开。
+
+- 普通版 `*_quality.pdf` 分别使用 `fit_keep_re` 和 `fit_keep_im`。至少有 3 个有效箱，要求 $R^2\ge 0.95$ **或** $\mathrm{RMSE}\le 0.02$。
+- 严格版 `*_strict.pdf` 分别使用 `fit_keep_strict_re` 和 `fit_keep_strict_im`。该分量需通过普通筛选，16 个 $p_T$ 箱全部有效，且该分量通过下表的两项检查。缺箱时无法复现完整的 9 个连续窗口，严格版会隐藏该点。
+
+| 拟合页标记 | 如何重拟合 | 最大相对偏移上限 |
+|---|---|---|
+| `Win8` | 每次连续取 8 箱，平移 1 箱，从 250–600 到 650–1000 GeV，共 9 次 | 10% |
+| `Drop1` | 依次去掉 1 个不同的 $p_T$ 箱，用其余 15 箱拟合，共 16 次 | 5% |
+
+两项检查均用全区间已展开的相位，按相同的等权最小二乘法重拟合。分别对 $s=\mathrm{Re}(c)$ 和 $s=\mathrm{Im}(c)$ 计算 $\max_k |s_k-s_{\rm full}|/|s_{\rm full}|$。比较的是斜率 $c$ 的各个分量，绘制的轨迹仍为 $\nu+c_{\rm full}$。拟合页显示两项最大偏移，超限值标为棕色。10% 和 5% 是可调的稳定性容差，不能解释为统计置信水平。
+
+这里 $\mathrm{RMSE}=\sqrt{\sum_k(y_k-\hat y_k)^2/n}$，相位的单位是弧度。总离差平方和不超过 $10^{-20}$ 时，$R^2$ 记为 NaN，可凭小残差通过普通筛选。若全区间斜率绝对值不超过 $10^{-12}$，只有该项全部重拟合斜率也在这个零值容差内才记为 0% 且通过，否则记为 `inf` 并剔除。这样 $\mathrm{Im}(\nu)=0$ 上稳定的零相位线可以通过检查。接近零但超出容差的斜率仍按相对偏移判断。
+
+默认参数在 [Merge_E1C.h](src/CMS_Complex/Merge_E1C.h) 的 `minFitBins`、`minR2`、`maxRMSE`、`windowBins`、`maxWindowShift`、`maxOmitShift` 和 `slopeZero` 中设置。修改后重新编译，用已有的合并文件运行。每组 ROOT 目录保留原始 $F$ 和完整轨迹，`fit_n`、`fit_r2_*`、`fit_rmse_*` 记录有效箱数、决定系数和均方根残差。各分量筛选表均以 1 表示保留，0 表示隐藏。为兼容已有脚本，`fit_keep` 和 `fit_keep_strict` 仍保存两分量的交集。只有旧 ROOT 缺少一整组分量表时，独立重画程序才会使用对应的交集表。
+
+复查斜率时，将下列名称中的 `*` 换成 `logabs` 或 `phase`。缺箱时重拟合结果记为 NaN。
+
+| ROOT 表 | 内容 |
+|---|---|
+| `fit_window_rel_*`、`fit_omit_rel_*` | 两项最大相对偏移，0.10 表示 10% |
+| `fit_window_slope_*` | 各滑窗斜率，第三轴为窗口首箱的 $p_T$ 中心值，单位 GeV |
+| `fit_omit_slope_*` | 各次逐箱删除的斜率，第三轴为被删箱的 $p_T$ 中心值，单位 GeV |
+
+曲面仅绘制四角都通过的面片。切片遇到未通过的点就断开，孤立的合格点用圆点表示。三种切片固定实部时，横轴 $\mathrm{Im}(\nu)$ 均画到 4.0。取值和颜色见 [Draw_Complex_Slices.h](src/CMS_Complex/Draw_Complex_Slices.h)。
 
 ### 从最终 ROOT 文件重新画图
 
-[Draw_Complex_Gen.cpp](src/draw/Draw_Complex_Gen.cpp) 可重画 Gen 或 Reco 的二维图和切片。[Draw_Complex_3D.py](src/draw/Draw_Complex_3D.py) 使用 NumPy、uproot 和 Matplotlib 生成 PDF 与 PNG。生成离线交互图还需 Plotly。以下命令沿用上面的 `run` 和 `sample`，绘制 P1C 胶子喷注曲面。
+[Draw_Complex_Gen.cpp](src/draw/Draw_Complex_Gen.cpp) 会根据 Gen 或 Reco 的 ROOT 文件中已有的表重画完整图和相应的筛选图。旧文件可先用上面的 Merge 命令重新拟合。[Draw_Complex_3D.py](src/draw/Draw_Complex_3D.py) 使用 NumPy、uproot 和 Matplotlib 生成 PDF 与 PNG。生成离线交互图还需 Plotly。以下命令沿用上面的 `run` 和 `sample`，绘制 P1C 胶子喷注的普通筛选曲面。将 `--quality` 换成 `--strict` 绘制严格版，去掉该选项绘制完整曲面。
 
 ```bash
 python3.8 src/draw/Draw_Complex_3D.py "$run/rootfile/Gen_Complex_$sample.root" \
-    --observable P1C --flavor g --pt-cut 1 --html
+    --observable P1C --flavor g --pt-cut 1 --quality --html
 ```
 
 `--pt-cut` 只标注本次分析使用的粒子阈值。已验证的环境为 Python 3.8、NumPy 1.24.3、uproot 5.3.7、Matplotlib 3.7.5 和 Plotly 5.24.1。只生成 PDF 与 PNG 时可省略 `--html`，无需安装 Plotly。

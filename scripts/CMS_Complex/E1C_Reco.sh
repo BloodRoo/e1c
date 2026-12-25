@@ -41,7 +41,8 @@ mkdir "$OUTPUT_DIR"   # 同名目录已存在就停止，避免混入上次的�
 cppname="E1C_Reco"
 source_file="src/CMS_Complex/$cppname.cpp"
 # 留下本次使用的源码，之后改粒子 pT 下限时也能查到之前的设置。
-cp "$source_file" src/CMS_Complex/Merge_E1C_Reco.cpp src/CMS_Complex/Draw_Complex_3D.h "$OUTPUT_DIR/"
+cp "$source_file" src/CMS_Complex/Merge_E1C_Reco.cpp \
+    src/CMS_Complex/{Merge_E1C,Draw_Complex_Slices,Draw_Complex_3D}.h "$OUTPUT_DIR/"
 cp scripts/CMS_Complex/Merge_E1C_Reco.sh "$OUTPUT_DIR/merge.sh"
 g++ -O3 "$source_file" -o "$OUTPUT_DIR/$cppname" \
     $(root-config --cflags --libs) $(fastjet-config --cxxflags --libs)

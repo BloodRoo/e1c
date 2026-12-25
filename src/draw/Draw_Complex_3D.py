@@ -1,7 +1,8 @@
-"""从 Merge_E1C 的 ROOT 文件画实部、虚部曲面。依赖 numpy、uproot 和 matplotlib。
+"""从 Merge_E1C 的 ROOT 文件画三维曲面，左虚部、右实部。依赖 numpy、uproot 和 matplotlib。
 
 python3.8 src/draw/Draw_Complex_3D.py output/CMS_Complex_Gen_20261223_134648/rootfile/Gen_Complex_*.root --pt-cut 1
 加 --html 同时生成可离线旋转的双图。交互版使用 plotly 5.24.1。
+加 --quality 或 --strict 读取普通或严格筛选表，静态图和交互图只连接四角都通过的面片。
 """
 
 import argparse
@@ -15,7 +16,7 @@ import numpy as np
 import uproot
 
 
-def read_surfaces(path, group):
+def read_surfaces(path, group, quality=False, strict=False):
     with uproot.open(path) as root:
         re = root[f"{group}/Re_trajectory"]
         im = root[f"{group}/Im_trajectory"]
@@ -23,13 +24,38 @@ def read_surfaces(path, group):
             raise ValueError("轨迹实部和虚部的分箱不一致")
         x, y = (axis.centers().round(12) + 0.0 for axis in re.axes)
         # ROOT 的第一个下标是 Re(nu)。画图时每行固定 Im(nu)，每列固定 Re(nu)。
-        surfaces = (re.values().T, im.values().T)
-    if not np.isfinite(surfaces).all():
+        # 静态图和交互图共用同一组分量名称及绘制顺序。
+        surfaces = {"Im": im.values().T, "Re": re.values().T}
+        if quality or strict:
+            base = f"{group}/fit_keep" + ("_strict" if strict else "")
+            separate = any(f"{base}_{p.lower()}" in root for p in surfaces)
+            for part, z in surfaces.items():
+                key = f"{base}_{part.lower()}" if separate else base
+                if key not in root:
+                    raise ValueError(f"ROOT 文件中缺少 {key}，请先用新版 Merge 生成拟合质量表")
+                mask = root[key]
+                if any(not np.array_equal(a.edges(), b.edges()) for a, b in zip(re.axes, mask.axes)):
+                    raise ValueError("拟合质量表与轨迹的分箱不一致")
+                surfaces[part] = np.where((mask.values().T == 1) & np.isfinite(z), z, np.nan)
+            return x, y, surfaces
+    if not all(np.isfinite(z).all() for z in surfaces.values()):
         raise ValueError("网格中存在缺失的拟合值，无法绘制完整曲面")
     return x, y, surfaces
 
 
-def draw_static(prefix, title, subtitle, x, y, surfaces):
+def quality_mesh(x, y, z):
+    # 仅传入通过的四边形，每块拆成两个三角形，避免自动三角剖分补上缺口。
+    valid = np.isfinite(z)
+    cells = valid[:-1, :-1] & valid[:-1, 1:] & valid[1:, :-1] & valid[1:, 1:]
+    j, i = np.nonzero(cells)
+    first = j * len(x) + i
+    corners = first[:, None] + [0, 1, len(x) + 1, len(x)]
+    vertices, indices = np.unique(corners, return_inverse=True)
+    faces = indices.reshape(-1, 4)[:, [[0, 1, 2], [0, 2, 3]]].reshape(-1, 3)
+    return x[vertices % len(x)], y[vertices // len(x)], vertices, faces
+
+
+def draw_static(prefix, title, subtitle, x, y, surfaces, mesh=None):
     xx, yy = np.meshgrid(x, y)
     ink, dim = "#132f45", "#465f72"
     plt.rcParams.update({"pdf.fonttype": 42, "font.size": 11, "text.color": ink,
@@ -41,11 +67,11 @@ def draw_static(prefix, title, subtitle, x, y, surfaces):
     fig.add_artist(plt.Line2D([.045, .955], [.876, .876], transform=fig.transFigure,
                               lw=.9, color="#ccd9e0"))
 
-    for center, part, z in zip((.26, .74), ("Re", "Im"), surfaces):
+    for center, (part, z) in zip((.26, .74), surfaces.items()):
         fig.text(center, .831, rf"$\mathrm{{{part}}}(1-\Delta_L)$",
                  size=18, ha="center", va="center")
         ax = fig.add_axes([center - .225, .118, .45, .70], projection="3d")
-        ax.view_init(elev=29, azim=-137)
+        ax.view_init(elev=30, azim=-135)
         ax.set_proj_type("ortho")
         ax.set_box_aspect((3, 4, 2.65), zoom=1.04)
         for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
@@ -57,15 +83,21 @@ def draw_static(prefix, title, subtitle, x, y, surfaces):
         ax.set(xlim=(x[0], x[-1]), ylim=(y[0], y[-1]))
         ax.set_xticks(np.arange(0, 3.1, .5))
         ax.set_yticks(np.arange(0, 4.1, .5))
-        lo, hi = z.min(), z.max()
+        if mesh is not None and not len(mesh[part][3]):
+            ax.text2D(.5, .5, "No complete cells", transform=ax.transAxes, ha="center")
+            continue
+        lo, hi = np.nanmin(z), np.nanmax(z)
         floor = lo - .10 * (hi - lo)
         ax.set_zlim(floor, hi + .03 * (hi - lo))
         ax.set_zticks(np.arange(np.ceil(floor), np.floor(hi + .03 * (hi - lo)) + 1))
-        # 每个网格点都作为曲面顶点，包括相位差较大的点。底面等高线帮助辨认被遮挡的谷底。
-        surface = ax.plot_surface(xx, yy, z, rstride=1, cstride=1, cmap="viridis",
-                                  vmin=lo, vmax=hi, edgecolor=(.05, .11, .18, .15),
-                                  linewidth=.22, antialiased=True)
-        ax.contour(xx, yy, z, zdir="z", offset=floor, levels=12, linewidths=.85,
+        style = dict(cmap="viridis", vmin=lo, vmax=hi, edgecolor=(.05, .11, .18, .15),
+                     linewidth=.22, antialiased=True)
+        if mesh is None:
+            surface = ax.plot_surface(xx, yy, z, rstride=1, cstride=1, **style)
+        else:
+            vx, vy, vertices, faces = mesh[part]
+            surface = ax.plot_trisurf(vx, vy, z.ravel()[vertices], triangles=faces, **style)
+        ax.contour(xx, yy, z, corner_mask=False, zdir="z", offset=floor, levels=12, linewidths=.85,
                    cmap="viridis", vmin=lo, vmax=hi, alpha=.85)
         bar_ax = fig.add_axes([center - .15, .068, .30, .015])
         bar = fig.colorbar(surface, cax=bar_ax, orientation="horizontal")
@@ -76,12 +108,21 @@ def draw_static(prefix, title, subtitle, x, y, surfaces):
     plt.close(fig)
 
 
-def draw_interactive(prefix, title, subtitle, x, y, surfaces):
+def draw_interactive(prefix, title, subtitle, x, y, surfaces, mesh=None):
     from plotly.offline import get_plotlyjs
 
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
-    data = dict(title=title, subtitle=subtitle, x=x.tolist(), y=y.tolist(),
-                z=[z.tolist() for z in surfaces])
+    data = dict(title=title, subtitle=subtitle, parts=list(surfaces))
+    if mesh is None:
+        data.update(x=x.tolist(), y=y.tolist(), z=[z.tolist() for z in surfaces.values()])
+    else:
+        data["meshes"] = []
+        for part, z in surfaces.items():
+            vx, vy, vertices, faces = mesh[part]
+            other = surfaces["Re" if part == "Im" else "Im"].ravel()[vertices]
+            data["meshes"].append(dict(x=vx.tolist(), y=vy.tolist(), faces=faces.T.tolist(),
+                                       z=z.ravel()[vertices].tolist(),
+                                       other=[f"{v:.5f}" if np.isfinite(v) else "未通过" for v in other]))
     payload = json.dumps(data, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     page = template.replace("SURFACE_DATA", payload).replace("PLOTLY_LIBRARY", get_plotlyjs())
     prefix.with_suffix(".html").write_text(page, encoding="utf-8")
@@ -95,19 +136,30 @@ def main():
     parser.add_argument("--pt-cut", type=float, help="图中标注的粒子 pT 下限，单位 GeV")
     parser.add_argument("--output", type=Path, help="输出文件前缀")
     parser.add_argument("--html", action="store_true", help="额外输出可交互的 HTML")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--quality", action="store_true", help="按分量使用 Merge 的普通筛选")
+    mode.add_argument("--strict", action="store_true", help="按分量使用 Merge 的严格筛选")
     args = parser.parse_args()
-    x, y, surfaces = read_surfaces(args.root, f"{args.observable}/{args.flavor}")
+    x, y, surfaces = read_surfaces(args.root, f"{args.observable}/{args.flavor}", args.quality, args.strict)
+    mesh = None
+    if args.quality or args.strict:
+        mesh = {part: quality_mesh(x, y, z) for part, z in surfaces.items()}
     level = args.root.stem.split("_")[0]
     flavor = {"all": "All jets", "g": "Gluon jets", "q": "Quark jets"}[args.flavor]
     title = f"{level}   /   {args.observable}   /   {flavor}"
     subtitle = f"{len(x)} × {len(y)} grid"
+    if mesh is not None:
+        label = "Strict fit quality" if args.strict else "Fit quality"
+        counts = ", ".join(f"{p} {np.isfinite(z).sum()}" for p, z in surfaces.items())
+        subtitle = f"{label}     ·     {counts} of {len(x)*len(y)} kept"
     if args.pt_cut is not None:
         subtitle = f"Particle pT ≥ {args.pt_cut:g} GeV     ·     {subtitle}"
-    prefix = args.output or args.root.parent.parent / "pdf" / f"{level}_{args.observable}_{args.flavor}_3D"
+    suffix = "_3D_strict" if args.strict else "_3D_quality" if args.quality else "_3D"
+    prefix = args.output or args.root.parent.parent / "pdf" / f"{level}_{args.observable}_{args.flavor}{suffix}"
     prefix.parent.mkdir(parents=True, exist_ok=True)
-    draw_static(prefix, title, subtitle, x, y, surfaces)
+    draw_static(prefix, title, subtitle, x, y, surfaces, mesh)
     if args.html:
-        draw_interactive(prefix, title, subtitle, x, y, surfaces)
+        draw_interactive(prefix, title, subtitle, x, y, surfaces, mesh)
 
 
 if __name__ == "__main__":
